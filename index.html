@@ -36,7 +36,6 @@
       position: relative;
     }
 
-    /* Nền chuyển động ánh sáng trắng đen sang trọng */
     .ambient-stage {
       position: fixed;
       inset: 0;
@@ -105,7 +104,6 @@
       50% { opacity: 1; transform: scale(1.15); }
     }
 
-    /* Icon SVG đồng bộ */
     .ico {
       width: 16px;
       height: 16px;
@@ -125,12 +123,6 @@
       stroke-linejoin: round;
     }
 
-    .ico-lg {
-      width: 20px;
-      height: 20px;
-    }
-
-    /* Thanh Header */
     .topbar {
       position: sticky;
       top: 0;
@@ -194,7 +186,6 @@
       flex-wrap: wrap;
     }
 
-    /* Nút bấm & Input trắng đen */
     button, select, input, textarea {
       font-family: inherit;
       font-size: 13.5px;
@@ -225,15 +216,20 @@
       cursor: pointer;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background: var(--panel-hover);
       border-color: var(--line-strong);
       transform: translateY(-1.5px);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
 
-    button:active {
+    button:active:not(:disabled) {
       transform: translateY(0) scale(0.985);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     button.primary {
@@ -243,7 +239,7 @@
       font-weight: 700;
     }
 
-    button.primary:hover {
+    button.primary:hover:not(:disabled) {
       background: #ffffff;
       border-color: #ffffff;
       box-shadow: 0 10px 26px rgba(255, 255, 255, 0.16);
@@ -255,7 +251,7 @@
       color: #ffffff;
     }
 
-    button.ghost-bright:hover {
+    button.ghost-bright:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.12);
       border-color: rgba(255, 255, 255, 0.42);
     }
@@ -266,13 +262,12 @@
       color: #a1a1aa;
     }
 
-    button.danger:hover {
+    button.danger:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.09);
       border-color: rgba(255, 255, 255, 0.35);
       color: #ffffff;
     }
 
-    /* Bố cục chính */
     .workspace {
       position: relative;
       z-index: 1;
@@ -351,7 +346,6 @@
       white-space: nowrap;
     }
 
-    /* Ô tìm kiếm & sắp xếp có icon */
     .control-stack {
       display: flex;
       flex-direction: column;
@@ -382,12 +376,11 @@
       width: 100%;
     }
 
-    /* Danh sách snippet */
     .snippet-list {
       display: flex;
       flex-direction: column;
       gap: 9px;
-      max-height: 500px;
+      max-height: 460px;
       overflow-y: auto;
       margin-top: 12px;
       padding-right: 2px;
@@ -440,7 +433,69 @@
       gap: 8px;
     }
 
-    /* Khu vực làm code (Templates) */
+    /* Prompt builder theo yêu cầu */
+    .prompt-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    textarea#promptInput {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      padding: 11px 13px;
+      background: rgba(8, 8, 10, 0.85);
+      line-height: 1.5;
+    }
+
+    .prompt-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-controls-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-controls-left select {
+      width: auto;
+      min-width: 165px;
+    }
+
+    .ai-drawer {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      background: rgba(8, 8, 10, 0.72);
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      animation: panelEnter 0.28s var(--ease-luxury) both;
+    }
+
+    .ai-drawer.open {
+      display: flex;
+    }
+
+    .ai-drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 8px;
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
     .gen-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
@@ -492,7 +547,6 @@
       line-height: 1.35;
     }
 
-    /* Trình chỉnh sửa code */
     .meta-grid {
       display: grid;
       grid-template-columns: 1.5fr 0.9fr 1.2fr auto;
@@ -507,7 +561,7 @@
       border-radius: 13px;
       overflow: hidden;
       background: #040405;
-      min-height: 360px;
+      min-height: 340px;
       transition: border-color 0.25s var(--ease-luxury), box-shadow 0.25s var(--ease-luxury);
     }
 
@@ -531,7 +585,7 @@
 
     textarea#codeEditor {
       width: 100%;
-      min-height: 360px;
+      min-height: 340px;
       resize: vertical;
       border: none;
       border-radius: 0;
@@ -561,7 +615,6 @@
       flex-wrap: wrap;
     }
 
-    /* Kết quả tìm lỗi & sửa lỗi */
     .issues-list {
       display: flex;
       flex-direction: column;
@@ -604,19 +657,11 @@
       animation: pulseDot 1.8s infinite ease-in-out;
     }
 
-    .issue-item.warn {
-      border-left: 3px solid #a1a1aa;
-    }
-    .issue-item.warn .issue-dot {
-      background: #a1a1aa;
-    }
+    .issue-item.warn { border-left: 3px solid #a1a1aa; }
+    .issue-item.warn .issue-dot { background: #a1a1aa; }
 
-    .issue-item.ok {
-      border-left: 3px solid #52525b;
-    }
-    .issue-item.ok .issue-dot {
-      background: #e4e4e7;
-    }
+    .issue-item.ok { border-left: 3px solid #52525b; }
+    .issue-item.ok .issue-dot { background: #e4e4e7; }
 
     .issue-loc {
       font-family: var(--mono);
@@ -636,7 +681,7 @@
 
     @media (max-width: 940px) {
       .workspace { grid-template-columns: 1fr; padding: 14px; }
-      .meta-grid { grid-template-columns: 1fr 1fr; }
+      .meta-grid, .ai-drawer-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -652,7 +697,7 @@
       <div class="brand-crest">CS</div>
       <div>
         <h1>CODE STUDIO</h1>
-        <small>Noir Edition · Chỉnh, tìm, sắp xếp, làm, lưu &amp; sửa lỗi code</small>
+        <small>Noir Edition · Tự làm, chỉnh, tìm, sắp xếp, lưu &amp; sửa lỗi code</small>
       </div>
     </div>
 
@@ -730,8 +775,59 @@
       <section class="card">
         <div class="card-header">
           <div class="card-title-group">
+            <span class="feature-emblem"><span class="ico" data-ico="magic"></span></span>
+            <span class="card-title-text">Tự làm code theo yêu cầu</span>
+          </div>
+          <span id="genModeBadge" class="pill">Smart Builder (Offline)</span>
+        </div>
+
+        <div class="prompt-box">
+          <textarea
+            id="promptInput"
+            placeholder="Mô tả code bạn muốn làm... VD: 'làm form đăng nhập có validate', 'tạo modal popup', 'đếm ngược thời gian', hoặc 'sửa code hiện tại thêm try/catch'"
+          ></textarea>
+
+          <div class="prompt-controls">
+            <div class="prompt-controls-left">
+              <select id="genEngineSelect" onchange="updateEngineBadge()">
+                <option value="smart">Smart Builder (Không cần API)</option>
+                <option value="gemini">Gemini API (AI thật)</option>
+              </select>
+              <button type="button" class="primary" id="btnGenerateReq" onclick="generateFromRequest('replace')">
+                <span class="ico" data-ico="magic"></span>
+                <span>Tạo code theo yêu cầu</span>
+              </button>
+              <button type="button" class="ghost-bright" onclick="generateFromRequest('modify')">
+                <span class="ico" data-ico="wrench"></span>
+                <span>Sửa code đang mở theo yêu cầu</span>
+              </button>
+            </div>
+
+            <button type="button" onclick="toggleAiDrawer()">
+              <span class="ico" data-ico="key"></span>
+              <span>Cài đặt API Key</span>
+            </button>
+          </div>
+
+          <div id="aiDrawer" class="ai-drawer">
+            <div class="ai-drawer-grid">
+              <select id="geminiModelSelect">
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              </select>
+              <input id="geminiApiKeyInput" type="password" placeholder="Dán Gemini API Key (chỉ lưu local trên trình duyệt này)..." onchange="saveApiKey()" />
+              <button type="button" class="danger" onclick="clearApiKey()">Xóa key</button>
+            </div>
+            <div class="hint-text">Mẹo: Ở chế độ Smart Builder, bạn có thể gõ từ khóa như: <i>form đăng nhập, modal, đếm ngược, bảng xếp hạng, localstorage, fetch api, supabase bucket</i>.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title-group">
             <span class="feature-emblem"><span class="ico" data-ico="spark"></span></span>
-            <span class="card-title-text">Làm code nhanh (Templates)</span>
+            <span class="card-title-text">Mẫu code nhanh (Templates)</span>
           </div>
           <span class="pill">1 chạm</span>
         </div>
@@ -863,6 +959,8 @@
       search: `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
       filter: `<svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
       sort: `<svg viewBox="0 0 24 24"><line x1="11" y1="5" x2="21" y2="5"/><line x1="11" y1="12" x2="18" y2="12"/><line x1="11" y1="19" x2="15" y2="19"/><polyline points="3 8 6 5 9 8"/><line x1="6" y1="5" x2="6" y2="19"/></svg>`,
+      magic: `<svg viewBox="0 0 24 24"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 6.2L19 5M17.8 11.8L19 13M12.2 6.2L11 5M12.2 11.8L11 13"/><path d="M3 21l9-9"/></svg>`,
+      key: `<svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>`,
       spark: `<svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
       globe: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
       database: `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
@@ -884,6 +982,7 @@
 
     const STORAGE_KEY = "repo_code_studio_snippets_v1";
     const ACTIVE_ID_KEY = "repo_code_studio_active_id_v1";
+    const API_KEY_STORAGE = "repo_code_studio_gemini_key_v1";
 
     const TEMPLATES = {
       fetch: {
@@ -993,6 +1092,225 @@ with check (bucket_id = 'avatars');`
       el.textContent = msg;
     }
 
+    function toggleAiDrawer() {
+      $("aiDrawer").classList.toggle("open");
+    }
+
+    function updateEngineBadge() {
+      const mode = $("genEngineSelect").value;
+      $("genModeBadge").textContent = mode === "gemini" ? "Gemini API (AI)" : "Smart Builder (Offline)";
+    }
+
+    function saveApiKey() {
+      const key = ($("geminiApiKeyInput").value || "").trim();
+      localStorage.setItem(API_KEY_STORAGE, key);
+      notify(key ? "Đã lưu API Key cục bộ trên trình duyệt" : "Đã xóa API Key");
+    }
+
+    function clearApiKey() {
+      $("geminiApiKeyInput").value = "";
+      localStorage.removeItem(API_KEY_STORAGE);
+      notify("Đã xóa API Key khỏi trình duyệt");
+    }
+
+    function smartBuildFromPrompt(promptText, targetLang, existingCode, mode) {
+      const p = (promptText || "").toLowerCase();
+
+      if (mode === "modify" && existingCode.trim()) {
+        let updated = existingCode;
+        if (p.includes("try") || p.includes("lỗi") || p.includes("catch")) {
+          updated = `try {\n${existingCode}\n} catch (err) {\n  console.error("Runtime error:", err);\n}`;
+        } else if (p.includes("debounce") || p.includes("chống spam")) {
+          updated = `function debounce(fn, delay = 300) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), delay);\n  };\n}\n\n${existingCode}`;
+        } else {
+          updated = `// Yêu cầu sửa: ${promptText}\n${existingCode}`;
+        }
+        return {
+          title: ($("codeTitle").value || "Updated Code") + " (Edited)",
+          lang: targetLang,
+          tags: "auto-edit",
+          code: updated
+        };
+      }
+
+      if (p.includes("form") || p.includes("đăng nhập") || p.includes("login") || p.includes("validate")) {
+        return {
+          title: "Login Form with Validation",
+          lang: "html",
+          tags: "form, auth, ui",
+          code: `<form id="loginForm" style="display:grid;gap:10px;max-width:340px;">
+  <input id="emailInput" type="email" placeholder="Email" required />
+  <input id="passInput" type="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)" minlength="6" required />
+  <button type="submit">Đăng nhập</button>
+  <p id="formMsg"></p>
+</form>
+<script>
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = document.getElementById("emailInput").value.trim();
+    const pass = document.getElementById("passInput").value;
+    const msg = document.getElementById("formMsg");
+    if (!email || pass.length < 6) {
+      msg.textContent = "Vui lòng nhập email hợp lệ và mật khẩu >= 6 ký tự.";
+      return;
+    }
+    msg.textContent = "Hợp lệ: " + email;
+  });
+<\/script>`
+        };
+      }
+
+      if (p.includes("modal") || p.includes("popup")) {
+        return {
+          title: "Modal Popup Controller",
+          lang: "javascript",
+          tags: "modal, popup, dom",
+          code: `function createModalController(modalEl) {
+  function open() {
+    modalEl.style.display = "flex";
+    modalEl.setAttribute("aria-hidden", "false");
+  }
+  function close() {
+    modalEl.style.display = "none";
+    modalEl.setAttribute("aria-hidden", "true");
+  }
+  modalEl.addEventListener("click", (e) => {
+    if (e.target === modalEl) close();
+  });
+  return { open, close };
+}`
+        };
+      }
+
+      if (p.includes("đếm ngược") || p.includes("countdown") || p.includes("timer")) {
+        return {
+          title: "Countdown Timer",
+          lang: "javascript",
+          tags: "timer, countdown",
+          code: `function startCountdown(seconds, onTick, onDone) {
+  let left = Math.max(0, Number(seconds) || 0);
+  onTick?.(left);
+  const id = setInterval(() => {
+    left -= 1;
+    if (left <= 0) {
+      clearInterval(id);
+      onTick?.(0);
+      onDone?.();
+    } else {
+      onTick?.(left);
+    }
+  }, 1000);
+  return () => clearInterval(id);
+}`
+        };
+      }
+
+      if (p.includes("xếp hạng") || p.includes("leaderboard") || p.includes("sort")) {
+        return {
+          title: "Leaderboard Sorter",
+          lang: "javascript",
+          tags: "leaderboard, sort",
+          code: `function sortLeaderboard(entries) {
+  return [...(entries || [])].sort((a, b) => {
+    const scoreDiff = (Number(b.score) || 0) - (Number(a.score) || 0);
+    if (scoreDiff !== 0) return scoreDiff;
+    return String(a.name || "").localeCompare(String(b.name || ""));
+  });
+}`
+        };
+      }
+
+      return {
+        title: promptText.slice(0, 42) || "Custom Code",
+        lang: targetLang,
+        tags: "generated",
+        code: targetLang === "sql"
+          ? `-- Yêu cầu: ${promptText}\nselect * from public.user_data limit 20;`
+          : targetLang === "css"
+          ? `/* Yêu cầu: ${promptText} */\n.card-box {\n  border-radius: 14px;\n  padding: 16px;\n  transition: transform 0.25s ease;\n}`
+          : `// Yêu cầu: ${promptText}\nfunction runFeature(input) {\n  if (!input) return null;\n  return input;\n}`
+      };
+    }
+
+    async function callGeminiCodeGen(promptText, targetLang, existingCode, mode) {
+      const apiKey = ($("geminiApiKeyInput").value || localStorage.getItem(API_KEY_STORAGE) || "").trim();
+      if (!apiKey) {
+        $("aiDrawer").classList.add("open");
+        throw new Error("Hãy dán Gemini API Key trong mục 'Cài đặt API Key' trước.");
+      }
+
+      const model = $("geminiModelSelect").value || "gemini-2.5-flash";
+      const systemInstruction =
+        "Bạn là kỹ sư lập trình. Chỉ trả về code thuần túy (không bọc markdown ``` trừ khi cần thiết, không giải thích dài dòng). Ngôn ngữ mục tiêu: " +
+        targetLang +
+        ".";
+
+      const userContent =
+        mode === "modify"
+          ? `Sửa đoạn code sau theo yêu cầu: "${promptText}"\n\nCode hiện tại:\n${existingCode}`
+          : `Viết code cho yêu cầu sau bằng ngôn ngữ ${targetLang}: "${promptText}"`;
+
+      const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{ role: "user", parts: [{ text: userContent }] }]
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      }
+
+      let rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      rawText = rawText.replace(/^```[a-zA-Z0-9_-]*\n?/, "").replace(/\n?```$/, "").trim();
+
+      return {
+        title: (mode === "modify" ? "AI Edited: " : "AI: ") + (promptText.slice(0, 36) || "Snippet"),
+        lang: targetLang,
+        tags: "ai-generated",
+        code: rawText
+      };
+    }
+
+    async function generateFromRequest(mode) {
+      const promptText = ($("promptInput").value || "").trim();
+      if (!promptText) {
+        notify("Hãy nhập yêu cầu code trước", true);
+        return;
+      }
+
+      const engine = $("genEngineSelect").value;
+      const targetLang = $("codeLang").value;
+      const existingCode = $("codeEditor").value || "";
+      const btn = $("btnGenerateReq");
+
+      try {
+        btn.disabled = true;
+        notify(engine === "gemini" ? "Đang gọi Gemini tạo code..." : "Đang tạo code theo yêu cầu...");
+
+        const result = engine === "gemini"
+          ? await callGeminiCodeGen(promptText, targetLang, existingCode, mode)
+          : smartBuildFromPrompt(promptText, targetLang, existingCode, mode);
+
+        $("codeTitle").value = result.title;
+        $("codeLang").value = result.lang;
+        $("codeTags").value = result.tags;
+        $("codeEditor").value = result.code;
+        syncLineNumbers();
+        saveCurrentSnippet();
+        analyzeCode();
+        notify(mode === "modify" ? "Đã sửa code theo yêu cầu và lưu" : "Đã tạo code mới và lưu vào kho");
+      } catch (err) {
+        notify("Lỗi tạo code: " + (err?.message || err), true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function readSnippets() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1009,15 +1327,14 @@ with check (bucket_id = 'avatars');`
 
     let snippets = readSnippets();
     if (!snippets.length) {
-      const starter = {
+      snippets = [{
         id: "snip_" + Date.now(),
         title: "Sample JS with Fixable Issues",
         lang: "javascript",
         tags: "demo, autofix",
         code: `function checkUser(role) {\n  if (role == "admin") {\n    return true\n  }\n  return false\n}`,
         updatedAt: nowIso()
-      };
-      snippets = [starter];
+      }];
       writeSnippets(snippets);
     }
 
@@ -1073,7 +1390,7 @@ with check (bucket_id = 'avatars');`
       const tags = ($("codeTags").value || "").trim();
       const code = $("codeEditor").value;
 
-      let idx = snippets.findIndex((s) => s.id === activeId);
+      const idx = snippets.findIndex((s) => s.id === activeId);
       if (idx === -1) {
         const created = {
           id: "snip_" + Date.now(),
@@ -1326,24 +1643,6 @@ with check (bucket_id = 'avatars');`
               });
             }
           }
-
-          if (/console\.log\s*\(/.test(rawLine)) {
-            issues.push({
-              level: "warn",
-              line: `Dòng ${lineNo}`,
-              msg: "Còn 'console.log' debug (có thể giữ khi test hoặc xóa khi lên bản chính)."
-            });
-          }
-        }
-
-        if (lang === "sql") {
-          if (/\binsert\s+into\b/i.test(trimmed) && !/;\s*$/.test(trimmed) && idx === lines.length - 1) {
-            issues.push({
-              level: "warn",
-              line: `Dòng ${lineNo}`,
-              msg: "Câu lệnh SQL thiếu dấu ';' ở cuối."
-            });
-          }
         }
       });
 
@@ -1368,7 +1667,6 @@ with check (bucket_id = 'avatars');`
       }
 
       let fixCount = 0;
-
       const normalizedBreak = code.replace(/\r\n/g, "\n");
       if (normalizedBreak !== code) {
         code = normalizedBreak;
@@ -1384,7 +1682,6 @@ with check (bucket_id = 'avatars');`
       if (lang === "javascript" || lang === "html") {
         for (let i = 0; i < lines.length; i++) {
           let l = lines[i];
-
           const fixedEq = l.replace(/([^=!<>])==([^=])/g, "$1===$2");
           if (fixedEq !== l) { l = fixedEq; fixCount++; }
 
@@ -1418,7 +1715,6 @@ with check (bucket_id = 'avatars');`
               fixCount++;
             }
           }
-
           lines[i] = l;
         }
       }
@@ -1550,6 +1846,9 @@ with check (bucket_id = 'avatars');`
     }
 
     hydrateIcons();
+    const savedKey = localStorage.getItem(API_KEY_STORAGE) || "";
+    if (savedKey) $("geminiApiKeyInput").value = savedKey;
+    updateEngineBadge();
     const initial = snippets.find((s) => s.id === activeId) || snippets[0];
     if (initial) loadIntoEditor(initial);
     else syncLineNumbers();

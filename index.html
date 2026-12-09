@@ -3,177 +3,86 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CODE STUDIO · Monochrome AI Edition</title>
+  <title>CODE INSPECTOR · Phát Hiện &amp; Sửa Lỗi Code</title>
   <style>
     :root {
       --bg: #060607;
-      --panel: rgba(16, 16, 18, 0.84);
-      --panel-elevated: rgba(24, 24, 27, 0.92);
-      --panel-hover: rgba(34, 34, 38, 0.95);
-      --line: rgba(255, 255, 255, 0.11);
-      --line-strong: rgba(255, 255, 255, 0.28);
+      --panel: rgba(16, 16, 19, 0.86);
+      --panel-elevated: rgba(24, 24, 28, 0.94);
+      --panel-hover: rgba(36, 36, 42, 0.98);
+      --line: rgba(255, 255, 255, 0.12);
+      --line-strong: rgba(255, 255, 255, 0.32);
       --text: #f5f5f7;
       --text-soft: #d4d4d8;
-      --muted: #8a8a93;
+      --muted: #8e8e98;
       --accent: #f5f5f7;
-      --accent-ink: #070708;
+      --accent-ink: #060607;
       --radius: 16px;
-      --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --serif: Georgia, "Times New Roman", serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.07), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.05), transparent 46%),
+        var(--bg);
       color: var(--text);
       font-family: var(--sans);
       min-height: 100vh;
       line-height: 1.55;
       overflow-x: hidden;
-      position: relative;
     }
 
-    .ambient-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 14% 10%, rgba(255, 255, 255, 0.075), transparent 42%),
-        radial-gradient(circle at 86% 22%, rgba(255, 255, 255, 0.05), transparent 46%),
-        radial-gradient(circle at 50% 92%, rgba(255, 255, 255, 0.055), transparent 52%),
-        linear-gradient(180deg, #050506 0%, #0b0b0d 50%, #050506 100%);
-    }
-
-    .ambient-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.5;
-      will-change: transform;
-    }
-
-    .ambient-orb.one {
-      width: 460px;
-      height: 460px;
-      top: -120px;
-      left: -80px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 70%);
-      animation: floatOrbOne 20s ease-in-out infinite alternate;
-    }
-
-    .ambient-orb.two {
-      width: 520px;
-      height: 520px;
-      top: 30%;
-      right: -150px;
-      background: radial-gradient(circle, rgba(220, 220, 225, 0.1), transparent 70%);
-      animation: floatOrbTwo 24s ease-in-out infinite alternate;
-    }
-
-    .ambient-grid {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 54px 54px;
-    }
-
-    @keyframes floatOrbOne {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(60px, 45px, 0) scale(1.08); }
-    }
-
-    @keyframes floatOrbTwo {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(-65px, 40px, 0) scale(1.06); }
-    }
-
-    @keyframes panelEnter {
-      from { opacity: 0; transform: translateY(12px) scale(0.992); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes msgEnter {
-      from { opacity: 0; transform: translateY(8px); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes pulseDot {
-      0%, 100% { opacity: 0.45; transform: scale(0.95); }
-      50% { opacity: 1; transform: scale(1.15); }
-    }
-
-    .ico {
-      width: 16px;
-      height: 16px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .ico svg {
-      width: 100%;
-      height: 100%;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.85;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+      0%, 100% { transform: scale(0.95); opacity: 0.6; }
+      50% { transform: scale(1.2); opacity: 1; }
     }
 
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 25;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       flex-wrap: wrap;
-      padding: 14px 24px;
+      padding: 14px 28px;
+      background: rgba(7, 7, 9, 0.85);
+      backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--line);
-      background: rgba(8, 8, 10, 0.82);
-      backdrop-filter: blur(20px);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 12px;
     }
 
-    .brand-crest {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(145deg, #161619, #070708);
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       border: 1px solid var(--line-strong);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 24px rgba(0, 0, 0, 0.6);
+      background: #121215;
       display: grid;
       place-items: center;
-      font-family: var(--serif);
-      font-size: 19px;
-      letter-spacing: -1px;
       color: var(--text);
-      transition: transform 0.35s var(--ease-luxury), border-color 0.35s var(--ease-luxury);
-    }
-
-    .brand:hover .brand-crest {
-      transform: translateY(-1px) scale(1.03);
-      border-color: rgba(255, 255, 255, 0.5);
     }
 
     .brand h1 {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
     }
 
@@ -181,17 +90,16 @@
       display: block;
       font-size: 12px;
       color: var(--muted);
-      letter-spacing: 0.2px;
     }
 
-    .top-actions {
+    .top-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    button, select, input, textarea {
+    select, button, textarea {
       font-family: inherit;
       font-size: 13.5px;
       color: var(--text);
@@ -200,13 +108,18 @@
       border-radius: 11px;
       outline: none;
       transition:
-        transform 0.24s var(--ease-luxury),
-        background 0.24s var(--ease-luxury),
-        border-color 0.24s var(--ease-luxury),
-        box-shadow 0.24s var(--ease-luxury);
+        transform 0.24s var(--ease),
+        background 0.24s var(--ease),
+        border-color 0.24s var(--ease),
+        box-shadow 0.24s var(--ease);
     }
 
-    input:focus, textarea:focus, select:focus {
+    select {
+      padding: 9px 13px;
+      cursor: pointer;
+    }
+
+    select:focus, textarea:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
     }
@@ -214,27 +127,20 @@
     button {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 7px;
-      padding: 9px 14px;
+      padding: 9px 15px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    button:hover:not(:disabled) {
+    button:hover {
       background: var(--panel-hover);
       border-color: var(--line-strong);
-      transform: translateY(-1.5px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transform: translateY(-1px);
     }
 
-    button:active:not(:disabled) {
+    button:active {
       transform: translateY(0) scale(0.985);
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
     }
 
     button.primary {
@@ -244,68 +150,63 @@
       font-weight: 700;
     }
 
-    button.primary:hover:not(:disabled) {
+    button.primary:hover {
       background: #ffffff;
       border-color: #ffffff;
-      box-shadow: 0 10px 26px rgba(255, 255, 255, 0.16);
     }
 
-    button.ghost-bright {
-      background: rgba(255, 255, 255, 0.06);
+    button.fix-chip {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.08);
       border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    button.fix-chip:hover {
+      background: #ffffff;
+      color: #060607;
+      border-color: #ffffff;
+    }
+
+    button.delete-chip {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #e4e4e7;
+    }
+
+    button.delete-chip:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.45);
       color: #ffffff;
     }
 
-    button.ghost-bright:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.42);
-    }
-
-    button.danger {
-      background: rgba(255, 255, 255, 0.02);
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #a1a1aa;
-    }
-
-    button.danger:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.35);
-      color: #ffffff;
-    }
-
-    .workspace {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: 340px minmax(0, 1fr);
-      gap: 20px;
-      padding: 20px 24px 36px;
-      max-width: 1560px;
+    /* Bố cục rộng rãi 2 cột lớn */
+    .stage {
+      width: 100%;
+      max-width: 1780px;
       margin: 0 auto;
+      padding: 20px 28px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
     }
 
-    .sidebar, .main-col {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .card {
+    .panel {
       background: var(--panel);
       backdrop-filter: blur(18px);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       padding: 18px;
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
-      animation: panelEnter 0.48s var(--ease-luxury) both;
-      transition: border-color 0.3s var(--ease-luxury);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
+      animation: fadeUp 0.42s var(--ease) both;
     }
 
-    .card:hover {
-      border-color: rgba(255, 255, 255, 0.18);
-    }
-
-    .card-header {
+    .panel-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -313,353 +214,44 @@
       margin-bottom: 14px;
     }
 
-    .card-title-group {
+    .panel-title {
       display: flex;
       align-items: center;
-      gap: 10px;
-    }
-
-    .feature-emblem {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text);
-      flex-shrink: 0;
-    }
-
-    .card-title-text {
+      gap: 9px;
       font-size: 12.5px;
       font-weight: 800;
-      text-transform: uppercase;
       letter-spacing: 1px;
-      color: var(--text-soft);
-    }
-
-    .pill {
-      font-family: var(--mono);
-      font-size: 11px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--text-soft);
-      white-space: nowrap;
-    }
-
-    .control-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .input-with-ico {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-with-ico .ico {
-      position: absolute;
-      left: 12px;
-      color: var(--muted);
-      pointer-events: none;
-    }
-
-    .input-with-ico input,
-    .input-with-ico select {
-      padding-left: 35px;
-      width: 100%;
-    }
-
-    input, select {
-      padding: 9px 12px;
-      width: 100%;
-    }
-
-    .snippet-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      max-height: 460px;
-      overflow-y: auto;
-      margin-top: 12px;
-      padding-right: 2px;
-    }
-
-    .snippet-item {
-      padding: 12px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: rgba(10, 10, 12, 0.72);
-      cursor: pointer;
-      transition:
-        transform 0.25s var(--ease-luxury),
-        border-color 0.25s var(--ease-luxury),
-        background 0.25s var(--ease-luxury);
-    }
-
-    .snippet-item:hover {
-      border-color: rgba(255, 255, 255, 0.3);
-      background: rgba(24, 24, 28, 0.9);
-      transform: translateX(3px);
-    }
-
-    .snippet-item.active {
-      border-color: var(--accent);
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    .snippet-item-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .snippet-name {
-      font-weight: 700;
-      font-size: 13.5px;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .snippet-meta {
-      margin-top: 6px;
-      font-size: 11.5px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    /* Khung Chat AI tự nhắn trả lời */
-    .chat-thread {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 290px;
-      overflow-y: auto;
-      padding: 12px;
-      border-radius: 13px;
-      border: 1px solid var(--line);
-      background: rgba(6, 6, 8, 0.78);
-      margin-bottom: 12px;
-    }
-
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      max-width: 88%;
-      animation: msgEnter 0.28s var(--ease-luxury) both;
-    }
-
-    .msg-row.user {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    .msg-row.ai {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
-
-    .msg-role {
-      font-size: 10.5px;
-      font-family: var(--mono);
-      color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      color: var(--text-soft);
     }
 
-    .msg-bubble {
-      padding: 10px 13px;
-      border-radius: 13px;
-      font-size: 13px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .msg-row.user .msg-bubble {
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 600;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg-row.ai .msg-bubble {
-      background: rgba(255, 255, 255, 0.065);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--text);
-      border-bottom-left-radius: 4px;
-    }
-
-    .msg-code-block {
-      margin-top: 7px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #040405;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+    .badge {
       font-family: var(--mono);
-      font-size: 12px;
-      color: #f4f4f6;
-      white-space: pre-wrap;
-      overflow-x: auto;
-    }
-
-    .msg-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 4px;
-    }
-
-    .msg-mini-btn {
-      padding: 4px 9px;
-      font-size: 11px;
-      border-radius: 8px;
-    }
-
-    .chat-compose {
-      display: flex;
-      gap: 8px;
-      align-items: flex-end;
-    }
-
-    textarea#chatInput {
-      flex: 1;
-      min-height: 46px;
-      max-height: 120px;
-      resize: vertical;
-      padding: 10px 12px;
-      background: rgba(8, 8, 10, 0.85);
-      line-height: 1.45;
-    }
-
-    .chat-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 9px;
-    }
-
-    .chat-toolbar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .chat-toolbar-left select {
-      width: auto;
-      min-width: 170px;
-    }
-
-    .ai-drawer {
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px dashed rgba(255, 255, 255, 0.22);
-      background: rgba(8, 8, 10, 0.72);
-      display: none;
-      flex-direction: column;
-      gap: 9px;
-      animation: panelEnter 0.28s var(--ease-luxury) both;
-    }
-
-    .ai-drawer.open { display: flex; }
-
-    .ai-drawer-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.6fr auto;
-      gap: 8px;
-    }
-
-    .hint-text { font-size: 11.5px; color: var(--muted); }
-
-    .gen-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 10px;
-    }
-
-    .gen-btn {
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-start;
-      gap: 11px;
-      text-align: left;
-      padding: 12px 13px;
-      background: rgba(10, 10, 12, 0.75);
-      border: 1px solid var(--line);
-      border-radius: 13px;
-    }
-
-    .gen-btn:hover {
+      font-size: 11.5px;
+      padding: 3px 10px;
+      border-radius: 999px;
       background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.34);
-    }
-
-    .gen-btn-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    .gen-btn strong {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: var(--text);
     }
 
-    .gen-btn span {
-      display: block;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-      line-height: 1.35;
-    }
-
-    .meta-grid {
+    .editor-shell {
       display: grid;
-      grid-template-columns: 1.5fr 0.9fr 1.2fr auto;
-      gap: 9px;
-      margin-bottom: 12px;
-    }
-
-    .editor-wrap {
-      display: grid;
-      grid-template-columns: 52px minmax(0, 1fr);
+      grid-template-columns: 54px minmax(0, 1fr);
       border: 1px solid var(--line);
       border-radius: 13px;
       overflow: hidden;
       background: #040405;
-      min-height: 320px;
-      transition: border-color 0.25s var(--ease-luxury), box-shadow 0.25s var(--ease-luxury);
+      min-height: 520px;
+      transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
     }
 
-    .editor-wrap:focus-within {
+    .editor-shell:focus-within {
       border-color: rgba(255, 255, 255, 0.42);
       box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
     }
 
-    .line-numbers {
+    .line-gutter {
       padding: 14px 8px;
       text-align: right;
       font-family: var(--mono);
@@ -672,967 +264,310 @@
       white-space: pre;
     }
 
-    textarea#codeEditor {
+    textarea#sourceCode {
       width: 100%;
-      min-height: 320px;
+      min-height: 520px;
       resize: vertical;
       border: none;
       border-radius: 0;
       background: transparent;
-      color: #f4f4f6;
+      color: #f5f5f7;
       padding: 14px 16px;
       font-family: var(--mono);
-      font-size: 13.2px;
+      font-size: 13.5px;
       line-height: 1.6;
       tab-size: 2;
       box-shadow: none;
     }
 
-    .toolbar-row {
+    .editor-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
       margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
     }
 
-    .toolbar-group {
+    /* Danh sách lỗi chi tiết */
+    .findings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 615px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    .finding-card {
+      padding: 14px 16px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: rgba(10, 10, 12, 0.78);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: fadeUp 0.32s var(--ease) both;
+      transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+
+    .finding-card:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateX(2px);
+    }
+
+    .finding-card.is-error {
+      border-left: 3px solid #ffffff;
+    }
+
+    .finding-card.is-redundant {
+      border-left: 3px solid #a1a1aa;
+    }
+
+    .finding-card.is-color {
+      border-left: 3px solid #e4e4e7;
+    }
+
+    .finding-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .finding-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+
+    .loc-btn {
+      padding: 4px 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-soft);
+    }
+
+    .snippet-preview {
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #050506;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e4e4e7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .reason-box {
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .reason-box strong {
+      color: #ffffff;
+    }
+
+    .fix-options {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      margin-top: 2px;
     }
 
-    .issues-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .issue-item {
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: rgba(10, 10, 12, 0.78);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-      animation: panelEnter 0.32s var(--ease-luxury) both;
-    }
-
-    .issue-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .issue-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      display: inline-block;
       flex-shrink: 0;
     }
 
-    .issue-item.error {
-      border-left: 3px solid #ffffff;
-      background: rgba(255, 255, 255, 0.065);
-    }
-    .issue-item.error .issue-dot {
-      background: #ffffff;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
-      animation: pulseDot 1.8s infinite ease-in-out;
-    }
-
-    .issue-item.warn { border-left: 3px solid #a1a1aa; }
-    .issue-item.warn .issue-dot { background: #a1a1aa; }
-
-    .issue-item.ok { border-left: 3px solid #52525b; }
-    .issue-item.ok .issue-dot { background: #e4e4e7; }
-
-    .issue-loc {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-soft);
-      white-space: nowrap;
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      border-radius: 13px;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      color: var(--muted);
+      font-size: 13.5px;
     }
 
-    .status-toast {
-      font-size: 12.5px;
-      color: var(--text-soft);
-      min-height: 20px;
-    }
-
-    @media (max-width: 940px) {
-      .workspace { grid-template-columns: 1fr; padding: 14px; }
-      .meta-grid, .ai-drawer-grid { grid-template-columns: 1fr; }
-      .msg-row { max-width: 96%; }
+    @media (max-width: 1100px) {
+      .stage { grid-template-columns: 1fr; padding: 14px 16px 32px; }
+      .editor-shell, textarea#sourceCode { min-height: 360px; }
     }
   </style>
 </head>
 <body>
-  <div class="ambient-stage" aria-hidden="true">
-    <div class="ambient-orb one"></div>
-    <div class="ambient-orb two"></div>
-    <div class="ambient-grid"></div>
-  </div>
-
   <header class="topbar">
     <div class="brand">
-      <div class="brand-crest">CS</div>
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </div>
       <div>
-        <h1>CODE STUDIO</h1>
-        <small>Noir Edition · Chat AI, làm, chỉnh, tìm, sắp xếp, lưu &amp; sửa lỗi code</small>
+        <h1>CODE INSPECTOR</h1>
+        <small>Phát hiện lỗi · Chỉ vị trí · Giải thích lý do · Gợi ý cách sửa</small>
       </div>
     </div>
 
-    <div class="top-actions">
-      <button type="button" class="primary" onclick="newSnippet()">
-        <span class="ico" data-ico="plus"></span>
-        <span>Code mới</span>
-      </button>
-      <button type="button" class="ghost-bright" onclick="saveCurrentSnippet()">
-        <span class="ico" data-ico="save"></span>
-        <span>Lưu vào web</span>
-      </button>
-      <button type="button" onclick="exportAllSnippets()">
-        <span class="ico" data-ico="export"></span>
-        <span>Xuất JSON</span>
-      </button>
-      <button type="button" onclick="triggerImportJson()">
-        <span class="ico" data-ico="import"></span>
-        <span>Nhập JSON</span>
-      </button>
-      <button type="button" onclick="downloadCurrentFile()">
-        <span class="ico" data-ico="download"></span>
-        <span>Tải file</span>
-      </button>
-      <input id="importJsonInput" type="file" accept="application/json" style="display:none" onchange="handleImportJson(event)" />
+    <div class="top-controls">
+      <select id="langSelect" onchange="runInspection()">
+        <option value="auto">Tự nhận diện (HTML / CSS / JS)</option>
+        <option value="javascript">JavaScript</option>
+        <option value="css">CSS</option>
+        <option value="html">HTML</option>
+      </select>
+      <button type="button" class="primary" onclick="runInspection()">Quét lỗi ngay</button>
+      <button type="button" onclick="clearCode()">Xóa trắng</button>
     </div>
   </header>
 
-  <div class="workspace">
-    <aside class="sidebar">
-      <section class="card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <span class="feature-emblem"><span class="ico" data-ico="archive"></span></span>
-            <span class="card-title-text">Kho code đã lưu</span>
-          </div>
-          <span id="snippetCountBadge" class="pill">0</span>
+  <main class="stage">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+          <span>Mã nguồn cần kiểm tra</span>
         </div>
+        <span id="codeStats" class="badge">0 dòng</span>
+      </div>
 
-        <div class="control-stack">
-          <div class="input-with-ico">
-            <span class="ico" data-ico="search"></span>
-            <input id="searchInput" type="search" placeholder="Tìm tên, tag, ngôn ngữ hoặc code..." oninput="renderSnippetList()" />
-          </div>
+      <div class="editor-shell">
+        <div id="lineGutter" class="line-gutter">1</div>
+        <textarea
+          id="sourceCode"
+          spellcheck="false"
+          placeholder="Dán code (HTML, CSS, JS hoặc có mã màu #hex / rgb()) vào đây để phát hiện lỗi..."
+          oninput="onCodeInput()"
+          onscroll="syncGutterScroll()"
+        ></textarea>
+      </div>
 
-          <div class="input-with-ico">
-            <span class="ico" data-ico="filter"></span>
-            <select id="langFilter" onchange="renderSnippetList()">
-              <option value="all">Tất cả ngôn ngữ</option>
-              <option value="javascript">JavaScript</option>
-              <option value="html">HTML</option>
-              <option value="css">CSS</option>
-              <option value="sql">SQL</option>
-              <option value="json">JSON</option>
-            </select>
-          </div>
+      <div class="editor-footer">
+        <span id="statusText">Tự động quét khi gõ hoặc dán code.</span>
+        <span id="cursorPos">Dòng 1 · Cột 1</span>
+      </div>
+    </section>
 
-          <div class="input-with-ico">
-            <span class="ico" data-ico="sort"></span>
-            <select id="sortSelect" onchange="renderSnippetList()">
-              <option value="updated_desc">Sắp xếp: Mới cập nhật</option>
-              <option value="updated_asc">Sắp xếp: Cũ nhất</option>
-              <option value="name_asc">Sắp xếp: Tên A → Z</option>
-              <option value="name_desc">Sắp xếp: Tên Z → A</option>
-              <option value="lines_desc">Sắp xếp: Nhiều dòng nhất</option>
-            </select>
-          </div>
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>Lỗi phát hiện &amp; cách sửa</span>
         </div>
+        <span id="findingBadge" class="badge">0 lỗi</span>
+      </div>
 
-        <div id="snippetList" class="snippet-list"></div>
-      </section>
-    </aside>
-
-    <main class="main-col">
-      <!-- KHUNG NHẮN TIN TRẢ LỜI GIỐNG AI -->
-      <section class="card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <span class="feature-emblem"><span class="ico" data-ico="chat"></span></span>
-            <span class="card-title-text">AI Chat · Hỏi &amp; làm code hội thoại</span>
-          </div>
-          <span id="chatModeBadge" class="pill">Smart AI (Offline)</span>
-        </div>
-
-        <div id="chatThread" class="chat-thread"></div>
-
-        <div class="chat-compose">
-          <textarea
-            id="chatInput"
-            placeholder="Nhắn tin cho AI... VD: 'làm hàm fetch có retry', 'giải thích đoạn code đang mở', hoặc 'tìm lỗi và sửa giúp mình'"
-            onkeydown="handleChatKeydown(event)"
-          ></textarea>
-          <button type="button" class="primary" id="btnSendChat" onclick="sendChatMessage()">
-            <span class="ico" data-ico="send"></span>
-            <span>Gửi</span>
-          </button>
-        </div>
-
-        <div class="chat-toolbar">
-          <div class="chat-toolbar-left">
-            <select id="chatEngineSelect" onchange="updateChatBadge()">
-              <option value="smart">Smart AI (Không cần API)</option>
-              <option value="gemini">Gemini API (AI thật)</option>
-            </select>
-            <button type="button" onclick="toggleAiDrawer()">
-              <span class="ico" data-ico="key"></span>
-              <span>API Key</span>
-            </button>
-            <button type="button" class="danger" onclick="clearChatHistory()">
-              <span class="ico" data-ico="trash"></span>
-              <span>Xóa chat</span>
-            </button>
-          </div>
-          <span class="hint-text">Nhấn Enter để gửi · Shift + Enter để xuống dòng</span>
-        </div>
-
-        <div id="aiDrawer" class="ai-drawer">
-          <div class="ai-drawer-grid">
-            <select id="geminiModelSelect">
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-            </select>
-            <input id="geminiApiKeyInput" type="password" placeholder="Dán Gemini API Key (chỉ lưu local trên trình duyệt này)..." onchange="saveApiKey()" />
-            <button type="button" class="danger" onclick="clearApiKey()">Xóa key</button>
-          </div>
-          <div class="hint-text">Khi có Gemini API Key, AI sẽ nhắn trả lời tự nhiên, giải thích lỗi và sinh code theo sát ngữ cảnh code đang mở.</div>
-        </div>
-      </section>
-
-      <!-- MẪU CODE NHANH -->
-      <section class="card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <span class="feature-emblem"><span class="ico" data-ico="spark"></span></span>
-            <span class="card-title-text">Mẫu code nhanh (Templates)</span>
-          </div>
-          <span class="pill">1 chạm</span>
-        </div>
-
-        <div class="gen-grid">
-          <button type="button" class="gen-btn" onclick="applyTemplate('fetch')">
-            <span class="gen-btn-logo"><span class="ico" data-ico="globe"></span></span>
-            <div>
-              <strong>Fetch API + Async</strong>
-              <span>Gọi API &amp; bắt lỗi chuẩn</span>
-            </div>
-          </button>
-
-          <button type="button" class="gen-btn" onclick="applyTemplate('storage')">
-            <span class="gen-btn-logo"><span class="ico" data-ico="database"></span></span>
-            <div>
-              <strong>LocalStorage CRUD</strong>
-              <span>Lưu, đọc, sửa, xóa JSON</span>
-            </div>
-          </button>
-
-          <button type="button" class="gen-btn" onclick="applyTemplate('supabase_bucket')">
-            <span class="gen-btn-logo"><span class="ico" data-ico="shield"></span></span>
-            <div>
-              <strong>Supabase Bucket SQL</strong>
-              <span>Tạo bucket &amp; policy upload</span>
-            </div>
-          </button>
-
-          <button type="button" class="gen-btn" onclick="applyTemplate('html_page')">
-            <span class="gen-btn-logo"><span class="ico" data-ico="layout"></span></span>
-            <div>
-              <strong>HTML + JS Starter</strong>
-              <span>Khung web sạch có style</span>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      <!-- CHỈNH SỬA CODE -->
-      <section class="card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <span class="feature-emblem"><span class="ico" data-ico="terminal"></span></span>
-            <span class="card-title-text">Chỉnh sửa code</span>
-          </div>
-          <span id="editorStats" class="pill">0 dòng · 0 ký tự</span>
-        </div>
-
-        <div class="meta-grid">
-          <input id="codeTitle" type="text" placeholder="Tên đoạn code (VD: Fix Save Profile)" />
-          <select id="codeLang" onchange="syncLineNumbers()">
-            <option value="javascript">JavaScript</option>
-            <option value="html">HTML</option>
-            <option value="css">CSS</option>
-            <option value="sql">SQL</option>
-            <option value="json">JSON</option>
-          </select>
-          <input id="codeTags" type="text" placeholder="Tags (VD: auth, bugfix, ui)" />
-          <button type="button" class="danger" onclick="deleteCurrentSnippet()">
-            <span class="ico" data-ico="trash"></span>
-            <span>Xóa</span>
-          </button>
-        </div>
-
-        <div class="editor-wrap">
-          <div id="lineNumbers" class="line-numbers">1</div>
-          <textarea
-            id="codeEditor"
-            spellcheck="false"
-            placeholder="Dán hoặc viết code của bạn vào đây..."
-            oninput="onEditorInput()"
-            onscroll="syncScroll()"
-          ></textarea>
-        </div>
-
-        <div class="toolbar-row">
-          <div class="toolbar-group">
-            <button type="button" class="primary" onclick="saveCurrentSnippet()">
-              <span class="ico" data-ico="save"></span>
-              <span>Lưu thay đổi</span>
-            </button>
-            <button type="button" onclick="analyzeCode()">
-              <span class="ico" data-ico="bug"></span>
-              <span>Tìm lỗi sai</span>
-            </button>
-            <button type="button" class="ghost-bright" onclick="autoFixCode()">
-              <span class="ico" data-ico="wrench"></span>
-              <span>Tự sửa lỗi (Auto-Fix)</span>
-            </button>
-            <button type="button" onclick="copyCode()">
-              <span class="ico" data-ico="copy"></span>
-              <span>Copy code</span>
-            </button>
-          </div>
-          <div id="statusToast" class="status-toast"></div>
-        </div>
-      </section>
-
-      <!-- KẾT QUẢ TÌM LỖI -->
-      <section class="card">
-        <div class="card-header">
-          <div class="card-title-group">
-            <span class="feature-emblem"><span class="ico" data-ico="bug"></span></span>
-            <span class="card-title-text">Kết quả tìm lỗi &amp; sửa code</span>
-          </div>
-          <span id="issueSummaryBadge" class="pill">Chưa quét</span>
-        </div>
-
-        <div id="issuesList" class="issues-list">
-          <div class="issue-item ok">
-            <div class="issue-left">
-              <span class="issue-dot"></span>
-              <div>Bấm <b>Tìm lỗi sai</b> để quét lỗi cú pháp/logic, hoặc bấm <b>Tự sửa lỗi (Auto-Fix)</b> để tự động chuẩn hóa và vá các lỗi phổ biến.</div>
-            </div>
-            <span class="issue-loc">Ready</span>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
+      <div id="findingsList" class="findings-list"></div>
+    </section>
+  </main>
 
   <script>
-    const ICONS = {
-      plus: `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`,
-      save: `<svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
-      export: `<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
-      import: `<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
-      download: `<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>`,
-      archive: `<svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>`,
-      search: `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
-      filter: `<svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
-      sort: `<svg viewBox="0 0 24 24"><line x1="11" y1="5" x2="21" y2="5"/><line x1="11" y1="12" x2="18" y2="12"/><line x1="11" y1="19" x2="15" y2="19"/><polyline points="3 8 6 5 9 8"/><line x1="6" y1="5" x2="6" y2="19"/></svg>`,
-      chat: `<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
-      send: `<svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
-      key: `<svg viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>`,
-      spark: `<svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-      globe: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
-      database: `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
-      shield: `<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-      layout: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>`,
-      terminal: `<svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
-      trash: `<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
-      bug: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
-      wrench: `<svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
-      copy: `<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`
-    };
-
-    function hydrateIcons() {
-      document.querySelectorAll("[data-ico]").forEach((el) => {
-        const key = el.getAttribute("data-ico");
-        if (ICONS[key]) el.innerHTML = ICONS[key];
-      });
-    }
-
-    const STORAGE_KEY = "repo_code_studio_snippets_v1";
-    const ACTIVE_ID_KEY = "repo_code_studio_active_id_v1";
-    const API_KEY_STORAGE = "repo_code_studio_gemini_key_v1";
-    const CHAT_HISTORY_KEY = "repo_code_studio_chat_v1";
-
-    const TEMPLATES = {
-      fetch: {
-        title: "Fetch JSON Helper",
-        lang: "javascript",
-        tags: "api, fetch, async",
-        code: `async function fetchJson(url, options = {}) {
-  try {
-    const res = await fetch(url, {
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-      ...options
-    });
-    if (!res.ok) {
-      throw new Error("HTTP " + res.status + ": " + res.statusText);
-    }
-    return await res.json();
-  } catch (err) {
-    console.error("Fetch failed:", err);
-    return null;
-  }
-}`
-      },
-      storage: {
-        title: "LocalStorage Store",
-        lang: "javascript",
-        tags: "storage, state",
-        code: `function loadState(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveState(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch {
-    return false;
-  }
-}`
-      },
-      supabase_bucket: {
-        title: "Supabase Avatars Bucket SQL",
-        lang: "sql",
-        tags: "supabase, storage, rls",
-        code: `insert into storage.buckets (id, name, public)
-values ('avatars', 'avatars', true)
-on conflict (id) do update set public = true;
-
-drop policy if exists "Public read avatars" on storage.objects;
-create policy "Public read avatars"
-on storage.objects for select
-using (bucket_id = 'avatars');
-
-drop policy if exists "Auth upload avatars" on storage.objects;
-create policy "Auth upload avatars"
-on storage.objects for insert
-to authenticated
-with check (bucket_id = 'avatars');`
-      },
-      html_page: {
-        title: "Clean HTML + JS Starter",
-        lang: "html",
-        tags: "html, starter",
-        code: `<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Monochrome App</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 24px; background: #070708; color: #f5f5f7; }
-    button { padding: 9px 16px; border-radius: 10px; border: 0; background: #f5f5f7; color: #070708; font-weight: 700; cursor: pointer; }
-  </style>
-</head>
-<body>
-  <h1>Hello Monochrome</h1>
-  <button id="btn">Run</button>
-  <script>
-    document.getElementById("btn").addEventListener("click", () => {
-      console.log("Clicked!");
-    });
-  <\/script>
-</body>
-</html>`
-      }
-    };
-
     const $ = (id) => document.getElementById(id);
 
-    function nowIso() {
-      return new Date().toISOString();
+    const DEMO_CODE = `const theme = "#12345"
+const surfaceColor = #ff0000
+if (role == "admin") {
+  console.log("debug log");
+}
+const theme = "#ffffff";`;
+
+    function updateGutter() {
+      const code = $("sourceCode").value || "";
+      const lines = code.split("\n");
+      let nums = "";
+      for (let i = 1; i <= lines.length; i++) nums += i + "\n";
+      $("lineGutter").textContent = nums.trimEnd();
+      $("codeStats").textContent = `${lines.length} dòng`;
     }
 
-    function formatTime(iso) {
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return "";
-      return d.toLocaleString("vi-VN", { hour12: false });
+    function syncGutterScroll() {
+      $("lineGutter").scrollTop = $("sourceCode").scrollTop;
     }
 
-    function notify(msg, isErr = false) {
-      const el = $("statusToast");
-      el.style.color = isErr ? "#ffffff" : "#d4d4d8";
-      el.textContent = msg;
+    function updateCursorInfo() {
+      const ta = $("sourceCode");
+      const pos = ta.selectionStart || 0;
+      const before = ta.value.slice(0, pos).split("\n");
+      const line = before.length;
+      const col = before[before.length - 1].length + 1;
+      $("cursorPos").textContent = `Dòng ${line} · Cột ${col}`;
     }
 
-    /* ==================== CHAT AI TRẢ LỜI TỰ ĐỘNG ==================== */
-    function loadChatHistory() {
-      try {
-        const raw = localStorage.getItem(CHAT_HISTORY_KEY);
-        const list = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(list) && list.length) return list;
-      } catch {}
-      return [{
-        id: "init_ai",
-        role: "ai",
-        text: "Chào bạn, mình là AI trong CODE STUDIO. Bạn cứ nhắn câu hỏi, yêu cầu làm code hoặc nhờ sửa lỗi đoạn code đang mở nhé.",
-        code: ""
-      }];
+    function onCodeInput() {
+      updateGutter();
+      updateCursorInfo();
+      runInspection();
     }
 
-    let chatHistory = loadChatHistory();
-
-    function saveChatHistory() {
-      localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(chatHistory.slice(-40)));
+    function clearCode() {
+      $("sourceCode").value = "";
+      updateGutter();
+      runInspection();
+      $("statusText").textContent = "Đã xóa trắng khung code.";
     }
 
-    function renderChatThread() {
-      const thread = $("chatThread");
-      thread.innerHTML = chatHistory
-        .map((m, i) => {
-          const hasCode = Boolean(m.code && m.code.trim());
-          return `
-            <div class="msg-row ${m.role === "user" ? "user" : "ai"}">
-              <span class="msg-role">${m.role === "user" ? "Bạn" : "AI Assistant"}</span>
-              <div class="msg-bubble">
-                <div>${escapeHtml(m.text)}</div>
-                ${hasCode ? `<div class="msg-code-block">${escapeHtml(m.code)}</div>` : ""}
-              </div>
-              ${hasCode && m.role === "ai" ? `
-                <div class="msg-actions">
-                  <button type="button" class="msg-mini-btn ghost-bright" onclick="applyChatCodeToEditor(${i})">Đưa vào Editor</button>
-                  <button type="button" class="msg-mini-btn" onclick="copyText(${i})">Copy code</button>
-                </div>
-              ` : ""}
-            </div>
-          `;
-        })
-        .join("");
-      thread.scrollTop = thread.scrollHeight;
-    }
-
-    function applyChatCodeToEditor(index) {
-      const msg = chatHistory[index];
-      if (!msg || !msg.code) return;
-      $("codeEditor").value = msg.code;
-      syncLineNumbers();
-      saveCurrentSnippet();
-      notify("Đã đưa code từ tin nhắn AI vào Editor và lưu");
-    }
-
-    function copyText(index) {
-      const msg = chatHistory[index];
-      if (!msg || !msg.code) return;
-      navigator.clipboard?.writeText(msg.code).then(
-        () => notify("Đã copy đoạn code từ AI"),
-        () => notify("Không copy được tự động", true)
-      );
-    }
-
-    function clearChatHistory() {
-      chatHistory = [{
-        id: "reset_" + Date.now(),
-        role: "ai",
-        text: "Đã làm mới lịch sử chat. Nhắn yêu cầu mới cho mình nhé!",
-        code: ""
-      }];
-      saveChatHistory();
-      renderChatThread();
-    }
-
-    function toggleAiDrawer() {
-      $("aiDrawer").classList.toggle("open");
-    }
-
-    function updateChatBadge() {
-      const mode = $("chatEngineSelect").value;
-      $("chatModeBadge").textContent = mode === "gemini" ? "Gemini API (AI)" : "Smart AI (Offline)";
-    }
-
-    function saveApiKey() {
-      const key = ($("geminiApiKeyInput").value || "").trim();
-      localStorage.setItem(API_KEY_STORAGE, key);
-      notify(key ? "Đã lưu Gemini API Key trên trình duyệt" : "Đã xóa API Key");
-    }
-
-    function clearApiKey() {
-      $("geminiApiKeyInput").value = "";
-      localStorage.removeItem(API_KEY_STORAGE);
-      notify("Đã xóa API Key");
-    }
-
-    function handleChatKeydown(event) {
-      if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        sendChatMessage();
+    function focusLine(lineNo) {
+      const ta = $("sourceCode");
+      const lines = ta.value.split("\n");
+      const targetLine = Math.max(1, Math.min(lines.length, lineNo));
+      let offset = 0;
+      for (let i = 0; i < targetLine - 1; i++) {
+        offset += lines[i].length + 1;
       }
+      ta.focus();
+      ta.setSelectionRange(offset, offset + (lines[targetLine - 1] || "").length);
+      const lineHeight = 21.6;
+      ta.scrollTop = Math.max(0, (targetLine - 4) * lineHeight);
+      syncGutterScroll();
+      updateCursorInfo();
     }
 
-    function smartChatReply(userMsg, currentCode, lang) {
-      const q = userMsg.toLowerCase();
-      const lines = (currentCode || "").trim() ? currentCode.split("\n").length : 0;
-
-      if (q.includes("lỗi") || q.includes("sửa") || q.includes("fix") || q.includes("bug")) {
-        const issues = analyzeCode();
-        const errCount = issues.filter((x) => x.level === "error").length;
-        const warnCount = issues.filter((x) => x.level === "warn").length;
-        return {
-          text: `Mình vừa quét đoạn ${lang.toUpperCase()} hiện tại (${lines} dòng): thấy ${errCount} lỗi nghiêm trọng và ${warnCount} cảnh báo. Bạn có thể bấm "Tự sửa lỗi (Auto-Fix)" hoặc bật Gemini API để mình viết lại chi tiết từng dòng.`,
-          code: currentCode || ""
-        };
-      }
-
-      if (q.includes("giải thích") || q.includes("làm gì") || q.includes("explain")) {
-        if (!currentCode.trim()) {
-          return {
-            text: "Editor hiện đang trống. Bạn dán code vào ô Chỉnh sửa code rồi hỏi lại để mình tóm tắt cho nhé.",
-            code: ""
-          };
-        }
-        const fnMatches = [...currentCode.matchAll(/function\s+([A-Za-z0-9_]+)/g)].map((m) => m[1]);
-        return {
-          text: `Đoạn code ${lang.toUpperCase()} này dài ${lines} dòng${fnMatches.length ? ", có các hàm: " + fnMatches.join(", ") : ""}. Nếu cần giải thích sâu từng khối hoặc tối ưu hiệu năng, hãy bật Gemini API Key ở nút "API Key".`,
-          code: ""
-        };
-      }
-
-      if (q.includes("fetch") || q.includes("api")) {
-        return {
-          text: "Mình gợi ý mẫu gọi API có kiểm tra trạng thái HTTP và bắt lỗi an toàn:",
-          code: TEMPLATES.fetch.code
-        };
-      }
-
-      if (q.includes("supabase") || q.includes("bucket") || q.includes("storage")) {
-        return {
-          text: "Đây là SQL tạo bucket 'avatars' và policy cơ bản cho Supabase Storage:",
-          code: TEMPLATES.supabase_bucket.code
-        };
-      }
-
-      return {
-        text: `Mình đã nhận yêu cầu: "${userMsg}". Hiện đang ở chế độ Smart AI (không cần API). Nếu bạn muốn AI nhắn trả lời thông minh, hiểu ngữ cảnh phức tạp và tự sửa code sâu hơn, hãy bấm "API Key" và chọn Gemini API nhé!`,
-        code: ""
-      };
+    function replaceLineAt(lineNo, newLineText) {
+      const lines = ($("sourceCode").value || "").split("\n");
+      const idx = lineNo - 1;
+      if (idx < 0 || idx >= lines.length) return;
+      lines[idx] = newLineText;
+      $("sourceCode").value = lines.join("\n");
+      updateGutter();
+      runInspection();
+      $("statusText").textContent = `Đã sửa tại Dòng ${lineNo}.`;
     }
 
-    async function callGeminiChat(userMsg, currentCode, lang) {
-      const apiKey = ($("geminiApiKeyInput").value || localStorage.getItem(API_KEY_STORAGE) || "").trim();
-      if (!apiKey) {
-        $("aiDrawer").classList.add("open");
-        throw new Error("Bạn chưa nhập Gemini API Key. Bấm 'API Key' để dán key vào.");
-      }
-
-      const model = $("geminiModelSelect").value || "gemini-2.5-flash";
-      const recentMsgs = chatHistory.slice(-6).map((m) => ({
-        role: m.role === "user" ? "user" : "model",
-        parts: [{ text: m.code ? `${m.text}\n\nCode:\n${m.code}` : m.text }]
-      }));
-
-      const contextPrompt = currentCode.trim()
-        ? `\n\n[Ngữ cảnh Editor hiện tại - ngôn ngữ ${lang}]:\n\`\`\`${lang}\n${currentCode.slice(0, 4000)}\n\`\`\``
-        : `\n\n[Ngữ cảnh Editor hiện tại: trống, ngôn ngữ ${lang}]`;
-
-      const contents = [
-        ...recentMsgs,
-        { role: "user", parts: [{ text: userMsg + contextPrompt }] }
-      ];
-
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: "Bạn là trợ lý lập trình thân thiện, trả lời bằng tiếng Việt rõ ràng, ngắn gọn, có thể đưa kèm khối code ```...``` khi cần."
-            }]
-          },
-          contents
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.error?.message || `HTTP ${res.status}`);
-      }
-
-      const fullReply = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
-      const codeMatch = fullReply.match(/```[a-zA-Z0-9_-]*\n([\s\S]*?)```/);
-      const extractedCode = codeMatch ? codeMatch[1].trim() : "";
-      const cleanText = fullReply.replace(/```[a-zA-Z0-9_-]*\n[\s\S]*?```/g, "").trim() || (extractedCode ? "Mình đã tạo code cho bạn:" : "Đã nhận phản hồi.");
-
-      return { text: cleanText, code: extractedCode };
-    }
-
-    async function sendChatMessage() {
-      const inputEl = $("chatInput");
-      const text = (inputEl.value || "").trim();
-      if (!text) return;
-
-      inputEl.value = "";
-      chatHistory.push({ id: "u_" + Date.now(), role: "user", text, code: "" });
-      saveChatHistory();
-      renderChatThread();
-
-      const btn = $("btnSendChat");
-      const engine = $("chatEngineSelect").value;
-      const currentCode = $("codeEditor").value || "";
-      const lang = $("codeLang").value;
-
-      const typingId = "ai_typing_" + Date.now();
-      chatHistory.push({ id: typingId, role: "ai", text: "Đang suy nghĩ và soạn câu trả lời...", code: "" });
-      renderChatThread();
-
-      try {
-        btn.disabled = true;
-        const reply = engine === "gemini"
-          ? await callGeminiChat(text, currentCode, lang)
-          : smartChatReply(text, currentCode, lang);
-
-        chatHistory = chatHistory.filter((m) => m.id !== typingId);
-        chatHistory.push({
-          id: "a_" + Date.now(),
-          role: "ai",
-          text: reply.text,
-          code: reply.code || ""
-        });
-        saveChatHistory();
-        renderChatThread();
-      } catch (err) {
-        chatHistory = chatHistory.filter((m) => m.id !== typingId);
-        chatHistory.push({
-          id: "e_" + Date.now(),
-          role: "ai",
-          text: "Có lỗi khi nhắn AI: " + (err?.message || err),
-          code: ""
-        });
-        saveChatHistory();
-        renderChatThread();
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    /* ==================== QUẢN LÝ SNIPPET & EDITOR ==================== */
-    function readSnippets() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function writeSnippets(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
-
-    let snippets = readSnippets();
-    if (!snippets.length) {
-      snippets = [{
-        id: "snip_" + Date.now(),
-        title: "Sample JS with Fixable Issues",
-        lang: "javascript",
-        tags: "demo, autofix",
-        code: `function checkUser(role) {\n  if (role == "admin") {\n    return true\n  }\n  return false\n}`,
-        updatedAt: nowIso()
-      }];
-      writeSnippets(snippets);
-    }
-
-    let activeId = localStorage.getItem(ACTIVE_ID_KEY) || snippets[0].id;
-
-    function syncLineNumbers() {
-      const code = $("codeEditor").value || "";
-      const count = code.split("\n").length;
-      let out = "";
-      for (let i = 1; i <= count; i++) out += i + "\n";
-      $("lineNumbers").textContent = out.trimEnd();
-      $("editorStats").textContent = `${count} dòng · ${code.length} ký tự`;
-    }
-
-    function syncScroll() {
-      $("lineNumbers").scrollTop = $("codeEditor").scrollTop;
-    }
-
-    function onEditorInput() {
-      syncLineNumbers();
-    }
-
-    function loadIntoEditor(snippet) {
-      activeId = snippet.id;
-      localStorage.setItem(ACTIVE_ID_KEY, activeId);
-      $("codeTitle").value = snippet.title || "";
-      $("codeLang").value = snippet.lang || "javascript";
-      $("codeTags").value = snippet.tags || "";
-      $("codeEditor").value = snippet.code || "";
-      syncLineNumbers();
-      renderSnippetList();
-    }
-
-    function newSnippet() {
-      const fresh = {
-        id: "snip_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        title: "Untitled Code",
-        lang: "javascript",
-        tags: "",
-        code: "",
-        updatedAt: nowIso()
-      };
-      snippets.unshift(fresh);
-      writeSnippets(snippets);
-      loadIntoEditor(fresh);
-      renderIssues([{ level: "ok", line: "-", msg: "Đã tạo code mới. Hãy viết code và bấm Lưu thay đổi." }]);
-      notify("Đã tạo code mới");
-    }
-
-    function saveCurrentSnippet() {
-      const title = ($("codeTitle").value || "").trim() || "Untitled Code";
-      const lang = $("codeLang").value;
-      const tags = ($("codeTags").value || "").trim();
-      const code = $("codeEditor").value;
-
-      const idx = snippets.findIndex((s) => s.id === activeId);
-      if (idx === -1) {
-        const created = {
-          id: "snip_" + Date.now(),
-          title,
-          lang,
-          tags,
-          code,
-          updatedAt: nowIso()
-        };
-        snippets.unshift(created);
-        activeId = created.id;
-      } else {
-        snippets[idx] = {
-          ...snippets[idx],
-          title,
-          lang,
-          tags,
-          code,
-          updatedAt: nowIso()
-        };
-      }
-
-      writeSnippets(snippets);
-      localStorage.setItem(ACTIVE_ID_KEY, activeId);
-      renderSnippetList();
-      notify(`Đã lưu "${title}" vào web`);
-    }
-
-    function deleteCurrentSnippet() {
-      if (!activeId) return;
-      const idx = snippets.findIndex((s) => s.id === activeId);
-      if (idx === -1) return;
-      const removed = snippets[idx];
-      snippets.splice(idx, 1);
-      if (!snippets.length) {
-        snippets = [{
-          id: "snip_" + Date.now(),
-          title: "Untitled Code",
-          lang: "javascript",
-          tags: "",
-          code: "",
-          updatedAt: nowIso()
-        }];
-      }
-      writeSnippets(snippets);
-      loadIntoEditor(snippets[0]);
-      notify(`Đã xóa "${removed.title}"`);
-    }
-
-    function applyTemplate(key) {
-      const tpl = TEMPLATES[key];
-      if (!tpl) return;
-      $("codeTitle").value = tpl.title;
-      $("codeLang").value = tpl.lang;
-      $("codeTags").value = tpl.tags;
-      $("codeEditor").value = tpl.code;
-      syncLineNumbers();
-      saveCurrentSnippet();
-      notify(`Đã tạo template "${tpl.title}"`);
-    }
-
-    function renderSnippetList() {
-      const q = ($("searchInput").value || "").trim().toLowerCase();
-      const langFilter = $("langFilter").value;
-      const sortMode = $("sortSelect").value;
-
-      const filtered = snippets.filter((s) => {
-        if (langFilter !== "all" && s.lang !== langFilter) return false;
-        if (!q) return true;
-        const hay = `${s.title} ${s.lang} ${s.tags} ${s.code}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      filtered.sort((a, b) => {
-        if (sortMode === "name_asc") return (a.title || "").localeCompare(b.title || "", "vi");
-        if (sortMode === "name_desc") return (b.title || "").localeCompare(a.title || "", "vi");
-        if (sortMode === "updated_asc") return new Date(a.updatedAt) - new Date(b.updatedAt);
-        if (sortMode === "lines_desc") return (b.code || "").split("\n").length - (a.code || "").split("\n").length;
-        return new Date(b.updatedAt) - new Date(a.updatedAt);
-      });
-
-      $("snippetCountBadge").textContent = `${filtered.length}/${snippets.length}`;
-
-      const listEl = $("snippetList");
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="snippet-meta">Không tìm thấy code phù hợp.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered
-        .map((s) => {
-          const lineCount = (s.code || "").split("\n").length;
-          const isAct = s.id === activeId ? "active" : "";
-          return `
-            <div class="snippet-item ${isAct}" onclick="selectSnippetById('${s.id}')">
-              <div class="snippet-item-top">
-                <span class="snippet-name">${escapeHtml(s.title || "Untitled")}</span>
-                <span class="pill">${escapeHtml(s.lang || "code")}</span>
-              </div>
-              <div class="snippet-meta">
-                <span>${lineCount} dòng${s.tags ? " · " + escapeHtml(s.tags) : ""}</span>
-                <span>${escapeHtml(formatTime(s.updatedAt))}</span>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function selectSnippetById(id) {
-      const found = snippets.find((s) => s.id === id);
-      if (found) loadIntoEditor(found);
+    function deleteLineAt(lineNo) {
+      const lines = ($("sourceCode").value || "").split("\n");
+      const idx = lineNo - 1;
+      if (idx < 0 || idx >= lines.length) return;
+      lines.splice(idx, 1);
+      $("sourceCode").value = lines.join("\n");
+      updateGutter();
+      runInspection();
+      $("statusText").textContent = `Đã xóa đoạn dư tại Dòng ${lineNo}.`;
     }
 
     function escapeHtml(str) {
@@ -1645,49 +580,49 @@ with check (bucket_id = 'avatars');`
       }[c]));
     }
 
-    function findBracketIssues(code) {
-      const issues = [];
+    function findUnclosedBrackets(code) {
+      const findings = [];
       const pairs = { "{": "}", "(": ")", "[": "]" };
-      const closingToOpen = { "}": "{", ")": "(", "]": "[" };
+      const closeMap = { "}": "{", ")": "(", "]": "[" };
       const stack = [];
-      let line = 1;
-      let inSingle = false, inDouble = false, inTemplate = false, inLineComment = false, inBlockComment = false;
+      let line = 1, col = 0;
+      let inS = false, inD = false, inT = false, inLineC = false, inBlockC = false;
 
       for (let i = 0; i < code.length; i++) {
         const ch = code[i];
         const next = code[i + 1];
-
-        if (ch === "\n") {
-          line++;
-          inLineComment = false;
-          continue;
-        }
-        if (inLineComment) continue;
-        if (inBlockComment) {
-          if (ch === "*" && next === "/") { inBlockComment = false; i++; }
-          continue;
-        }
-        if (!inSingle && !inDouble && !inTemplate) {
-          if (ch === "/" && next === "/") { inLineComment = true; i++; continue; }
-          if (ch === "/" && next === "*") { inBlockComment = true; i++; continue; }
-        }
-
         const prev = code[i - 1];
-        if (!inDouble && !inTemplate && ch === "'" && prev !== "\\") { inSingle = !inSingle; continue; }
-        if (!inSingle && !inTemplate && ch === '"' && prev !== "\\") { inDouble = !inDouble; continue; }
-        if (!inSingle && !inDouble && ch === "`" && prev !== "\\") { inTemplate = !inTemplate; continue; }
 
-        if (inSingle || inDouble || inTemplate) continue;
+        if (ch === "\n") { line++; col = 0; inLineC = false; continue; }
+        col++;
+
+        if (inLineC) continue;
+        if (inBlockC) {
+          if (ch === "*" && next === "/") { inBlockC = false; i++; col++; }
+          continue;
+        }
+        if (!inS && !inD && !inT) {
+          if (ch === "/" && next === "/") { inLineC = true; i++; col++; continue; }
+          if (ch === "/" && next === "*") { inBlockC = true; i++; col++; continue; }
+        }
+        if (!inD && !inT && ch === "'" && prev !== "\\") { inS = !inS; continue; }
+        if (!inS && !inT && ch === '"' && prev !== "\\") { inD = !inD; continue; }
+        if (!inS && !inD && ch === "`" && prev !== "\\") { inT = !inT; continue; }
+        if (inS || inD || inT) continue;
 
         if (pairs[ch]) {
-          stack.push({ ch, line });
-        } else if (closingToOpen[ch]) {
+          stack.push({ ch, line, col });
+        } else if (closeMap[ch]) {
           const top = stack[stack.length - 1];
-          if (!top || top.ch !== closingToOpen[ch]) {
-            issues.push({
-              level: "error",
-              line: `Dòng ${line}`,
-              msg: `Dấu đóng '${ch}' bị thừa hoặc không khớp dấu mở.`
+          if (!top || top.ch !== closeMap[ch]) {
+            findings.push({
+              kind: "error",
+              title: `Dấu '${ch}' bị dư hoặc sai cặp`,
+              line,
+              col,
+              snippet: code.split("\n")[line - 1]?.trim() || ch,
+              why: "Dấu đóng không có dấu mở tương ứng sẽ làm trình thông dịch báo lỗi cú pháp và dừng chạy code.",
+              actions: [{ label: `Xóa dấu '${ch}' dư`, type: "deleteChar", index: i }]
             });
           } else {
             stack.pop();
@@ -1695,295 +630,242 @@ with check (bucket_id = 'avatars');`
         }
       }
 
-      if (inSingle || inDouble || inTemplate) {
-        issues.push({
-          level: "error",
-          line: `Dòng ${line}`,
-          msg: "Chuỗi ký tự ('...', \"...\", hoặc `...`) chưa được đóng dấu nháy."
-        });
-      }
-
       stack.forEach((item) => {
-        issues.push({
-          level: "error",
-          line: `Dòng ${item.line}`,
-          msg: `Thiếu dấu đóng '${pairs[item.ch]}' cho dấu '${item.ch}'.`
+        const closer = pairs[item.ch];
+        findings.push({
+          kind: "error",
+          title: `Thiếu dấu đóng '${closer}'`,
+          line: item.line,
+          col: item.col,
+          snippet: code.split("\n")[item.line - 1]?.trim() || item.ch,
+          why: `Dấu '${item.ch}' mở ở đây chưa được đóng lại, gây lỗi cú pháp ở khối code.`,
+          actions: [{ label: `Thêm '${closer}' cuối dòng`, type: "appendCloser", closer }]
         });
       });
 
-      return issues;
+      return findings;
     }
 
-    function analyzeCode() {
-      const lang = $("codeLang").value;
-      const code = $("codeEditor").value || "";
-      const issues = [];
+    function inspectColorsInLine(rawLine, lineNo) {
+      const findings = [];
 
-      if (!code.trim()) {
-        renderIssues([{ level: "warn", line: "-", msg: "Chưa có nội dung code để kiểm tra." }]);
-        return issues;
+      // 1. Mã HEX sai độ dài (ví dụ #12345 thay vì #123 hoặc #123456)
+      const hexRegex = /#([0-9a-fA-F]+)\b/g;
+      let m;
+      while ((m = hexRegex.exec(rawLine)) !== null) {
+        const hex = m[1];
+        const validLens = [3, 4, 6, 8];
+        if (!validLens.includes(hex.length)) {
+          const col = m.index + 1;
+          const badToken = m[0];
+          const opt3 = "#" + hex.slice(0, 3).padEnd(3, "0");
+          const opt6 = "#" + hex.slice(0, 6).padEnd(6, "0");
+          findings.push({
+            kind: "color",
+            title: `Mã màu HEX sai độ dài (${badToken})`,
+            line: lineNo,
+            col,
+            snippet: rawLine.trim(),
+            why: "Mã màu HEX chuẩn chỉ gồm 3, 4, 6 hoặc 8 ký tự hex; độ dài khác sẽ bị trình duyệt bỏ qua và không áp dụng màu.",
+            actions: [
+              { label: `Sửa thành ${opt3}`, swatch: opt3, replaceToken: { from: badToken, to: opt3 } },
+              { label: `Sửa thành ${opt6}`, swatch: opt6, replaceToken: { from: badToken, to: opt6 } },
+              { label: "Đổi sang #f5f5f7", swatch: "#f5f5f7", replaceToken: { from: badToken, to: "#f5f5f7" } }
+            ]
+          });
+        }
       }
 
-      issues.push(...findBracketIssues(code));
+      // 2. Giá trị màu gán thiếu dấu nháy trong JS/TS (ví dụ: const c = #ff0000)
+      const unquotedHexAssign = rawLine.match(/=\s*(#[0-9a-fA-F]{3,8})\s*([;,\n\r]|$)/);
+      if (unquotedHexAssign && !/['"]/.test(rawLine.slice(0, unquotedHexAssign.index))) {
+        const hexCode = unquotedHexAssign[1];
+        const col = rawLine.indexOf(hexCode) + 1;
+        findings.push({
+          kind: "color",
+          title: `Code màu thiếu dấu nháy (${hexCode})`,
+          line: lineNo,
+          col,
+          snippet: rawLine.trim(),
+          why: "Trong JavaScript, nếu viết #... không có dấu nháy đơn hoặc nháy kép sẽ bị hiểu nhầm là comment hoặc lỗi cú pháp.",
+          actions: [
+            { label: `Dùng "${hexCode}"`, swatch: hexCode, replaceToken: { from: hexCode, to: `"${hexCode}"` } },
+            { label: `Dùng '${hexCode}'`, swatch: hexCode, replaceToken: { from: hexCode, to: `'${hexCode}'` } }
+          ]
+        });
+      }
 
+      // 3. Màu đỏ thuần (#ff0000 / red) chói gắt trên nền tối -> gợi ý bảng màu dịu/tương phản đẹp hơn
+      if (/#ff0000\b|\bred\b/i.test(rawLine)) {
+        const matched = rawLine.match(/#ff0000\b|\bred\b/i)[0];
+        const col = rawLine.toLowerCase().indexOf(matched.toLowerCase()) + 1;
+        findings.push({
+          kind: "color",
+          title: `Code màu gắt (${matched})`,
+          line: lineNo,
+          col,
+          snippet: rawLine.trim(),
+          why: "Màu đỏ thuần #ff0000 / red thường gây chói mắt và khó nhìn trên giao diện tối; nên chọn tông dịu hoặc trung tính rõ nét hơn.",
+          actions: [
+            { label: "Đổi thành #ef4444 (Coral)", swatch: "#ef4444", replaceToken: { from: matched, to: "#ef4444" } },
+            { label: "Đổi thành #f5f5f7 (Trắng ngà)", swatch: "#f5f5f7", replaceToken: { from: matched, to: "#f5f5f7" } },
+            { label: "Đổi thành #a1a1aa (Xám bạc)", swatch: "#a1a1aa", replaceToken: { from: matched, to: "#a1a1aa" } }
+          ]
+        });
+      }
+
+      return findings;
+    }
+
+    function runInspection() {
+      const code = $("sourceCode").value || "";
+      if (!code.trim()) {
+        $("findingBadge").textContent = "0 lỗi";
+        $("findingsList").innerHTML = `<div class="empty-state">Dán code vào khung bên trái để phát hiện lỗi, giải thích lý do và xem cách sửa.</div>`;
+        return;
+      }
+
+      const findings = [...findUnclosedBrackets(code)];
       const lines = code.split("\n");
-      const declaredConsts = new Map();
+      const seenConst = new Map();
 
       lines.forEach((rawLine, idx) => {
         const lineNo = idx + 1;
         const trimmed = rawLine.trim();
+        if (!trimmed) return;
 
-        if (lang === "javascript" || lang === "html") {
-          if (/[^=!]==(?!=)/.test(rawLine) && !/===/.test(rawLine)) {
-            issues.push({
-              level: "warn",
-              line: `Dòng ${lineNo}`,
-              msg: "Dùng '==' có thể ép kiểu sai; nên dùng '==='."
+        // Quét code màu trên từng dòng
+        findings.push(...inspectColorsInLine(rawLine, lineNo));
+
+        // 1. Biến const khai báo trùng
+        const constMatch = trimmed.match(/^(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=/);
+        if (constMatch) {
+          const name = constMatch[1];
+          if (seenConst.has(name)) {
+            const firstLine = seenConst.get(name);
+            findings.push({
+              kind: "error",
+              title: `Khai báo trùng biến const '${name}'`,
+              line: lineNo,
+              col: rawLine.indexOf(name) + 1,
+              snippet: trimmed,
+              why: `Biến const '${name}' đã được khai báo ở dòng ${firstLine}; khai báo lại sẽ làm trình duyệt báo lỗi SyntaxError và dừng chạy script.`,
+              actions: [
+                { label: "Xóa dòng khai báo trùng", type: "deleteLine" },
+                { label: `Đổi tên thành ${name}Updated`, type: "replaceLine", value: rawLine.replace(`const ${name}`, `const ${name}Updated`) },
+                { label: `Đổi sang gán lại ${name} = ...`, type: "replaceLine", value: rawLine.replace(`const ${name}`, `${name}`) }
+              ]
             });
+          } else {
+            seenConst.set(name, lineNo);
           }
-          if (/[^!=]!=(?!=)/.test(rawLine) && !/!==/.test(rawLine)) {
-            issues.push({
-              level: "warn",
-              line: `Dòng ${lineNo}`,
-              msg: "Dùng '!=' có thể so sánh lỏng; nên dùng '!=='."
-            });
-          }
+        }
 
-          const constMatch = trimmed.match(/^(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=/);
-          if (constMatch) {
-            const varName = constMatch[1];
-            if (declaredConsts.has(varName)) {
-              issues.push({
-                level: "error",
-                line: `Dòng ${lineNo}`,
-                msg: `Biến const '${varName}' bị khai báo trùng (lần đầu ở dòng ${declaredConsts.get(varName)}).`
-              });
-            } else {
-              declaredConsts.set(varName, lineNo);
-            }
-          }
+        // 2. Toán tử so sánh lỏng == / !=
+        if (/[^=!]==(?!=)/.test(rawLine) && !/===/.test(rawLine)) {
+          const col = rawLine.indexOf("==") + 1;
+          findings.push({
+            kind: "error",
+            title: "Dùng so sánh lỏng '==' thay vì '==='",
+            line: lineNo,
+            col,
+            snippet: trimmed,
+            why: "Toán tử '==' tự động ép kiểu dữ liệu nên dễ gây kết quả sai khó đoán (ví dụ 0 == '' hoặc '1' == 1).",
+            actions: [
+              { label: "Sửa thành '==='", type: "replaceLine", value: rawLine.replace(/([^=!<>])==([^=])/g, "$1===$2") }
+            ]
+          });
+        }
 
-          if (/\bawait\b/.test(rawLine)) {
-            const before = lines.slice(Math.max(0, idx - 12), idx + 1).join("\n");
-            if (!/\basync\b/.test(before)) {
-              issues.push({
-                level: "warn",
-                line: `Dòng ${lineNo}`,
-                msg: "Có dùng 'await' nhưng chưa thấy từ khóa 'async' ở hàm bao ngoài gần đó."
-              });
-            }
-          }
+        // 3. Câu lệnh console.log dư thừa
+        if (/console\.log\s*\(/.test(rawLine)) {
+          const col = rawLine.indexOf("console.log") + 1;
+          findings.push({
+            kind: "redundant",
+            title: "Code debug 'console.log' dư thừa",
+            line: lineNo,
+            col,
+            snippet: trimmed,
+            why: "Để lại console.log trong code chính thức làm rối log kiểm tra và có thể lộ dữ liệu/trạng thái nội bộ ra Console.",
+            actions: [
+              { label: "Xóa dòng console.log này", type: "deleteLine" },
+              { label: "Comment tạm (//)", type: "replaceLine", value: rawLine.replace(/^(\s*)/, "$1// ") }
+            ]
+          });
         }
       });
 
-      if (!issues.length) {
-        issues.push({
-          level: "ok",
-          line: "OK",
-          msg: "Không phát hiện lỗi cú pháp hay cảnh báo phổ biến."
-        });
-      }
+      window.__INSPECT_FINDINGS__ = findings;
 
-      renderIssues(issues);
-      return issues;
-    }
-
-    function autoFixCode() {
-      const lang = $("codeLang").value;
-      let code = $("codeEditor").value || "";
-      if (!code.trim()) {
-        notify("Không có code để sửa", true);
+      if (!findings.length) {
+        $("findingBadge").textContent = "0 lỗi";
+        $("findingsList").innerHTML = `<div class="empty-state">Không phát hiện lỗi cú pháp, đoạn dư hay mã màu bất thường nào.</div>`;
         return;
       }
 
-      let fixCount = 0;
-      const normalizedBreak = code.replace(/\r\n/g, "\n");
-      if (normalizedBreak !== code) {
-        code = normalizedBreak;
-        fixCount++;
-      }
+      $("findingBadge").textContent = `${findings.length} mục`;
+      $("findingsList").innerHTML = findings.map((f, idx) => {
+        const cls = f.kind === "color" ? "is-color" : f.kind === "redundant" ? "is-redundant" : "is-error";
+        const btnsHtml = (f.actions || []).map((act, aIdx) => {
+          const swatchHtml = act.swatch ? `<span class="swatch" style="background:${escapeHtml(act.swatch)}"></span>` : "";
+          const btnClass = act.type === "deleteLine" || act.type === "deleteChar" ? "delete-chip" : "fix-chip";
+          return `<button type="button" class="${btnClass}" onclick="applyFindingAction(${idx}, ${aIdx})">${swatchHtml}<span>${escapeHtml(act.label)}</span></button>`;
+        }).join("");
 
-      const lines = code.split("\n").map((line) => {
-        const noTrail = line.replace(/[ \t]+$/g, "");
-        if (noTrail !== line) fixCount++;
-        return noTrail;
-      });
-
-      if (lang === "javascript" || lang === "html") {
-        for (let i = 0; i < lines.length; i++) {
-          let l = lines[i];
-          const fixedEq = l.replace(/([^=!<>])==([^=])/g, "$1===$2");
-          if (fixedEq !== l) { l = fixedEq; fixCount++; }
-
-          const fixedNeq = l.replace(/([^!])!=([^=])/g, "$1!==$2");
-          if (fixedNeq !== l) { l = fixedNeq; fixCount++; }
-
-          const t = l.trim();
-          if (
-            t &&
-            !/[;{},()\[\]:]$/.test(t) &&
-            !t.startsWith("//") &&
-            !t.startsWith("/*") &&
-            !t.startsWith("*") &&
-            !t.startsWith("if ") &&
-            !t.startsWith("if(") &&
-            !t.startsWith("else") &&
-            !t.startsWith("for ") &&
-            !t.startsWith("for(") &&
-            !t.startsWith("while ") &&
-            !t.startsWith("while(") &&
-            !t.startsWith("function ") &&
-            !t.startsWith("async ") &&
-            !t.startsWith("try") &&
-            !t.startsWith("catch") &&
-            !t.startsWith("switch") &&
-            !t.startsWith("<") &&
-            !/^(const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*(\(|async|\{)?$/.test(t)
-          ) {
-            if (/^(return\b|(const|let|var)\s+.+|[\w$.]+\s*=\s*.+|[\w$.]+\(.*\))$/.test(t)) {
-              l = l + ";";
-              fixCount++;
-            }
-          }
-          lines[i] = l;
-        }
-      }
-
-      code = lines.join("\n");
-
-      const bracketScan = findBracketIssues(code);
-      const missingClosers = bracketScan
-        .filter((x) => x.msg.startsWith("Thiếu dấu đóng '"))
-        .map((x) => {
-          const m = x.msg.match(/Thiếu dấu đóng '(.)'/);
-          return m ? m[1] : "";
-        })
-        .reverse()
-        .join("");
-
-      if (missingClosers) {
-        code = code + "\n" + missingClosers;
-        fixCount++;
-      }
-
-      $("codeEditor").value = code;
-      syncLineNumbers();
-      saveCurrentSnippet();
-
-      const remaining = analyzeCode();
-      notify(
-        fixCount > 0
-          ? `Đã tự sửa ${fixCount} điểm và lưu code (${remaining.filter((r) => r.level === "error").length} lỗi nghiêm trọng còn lại)`
-          : "Code đã sạch, không cần tự sửa thêm"
-      );
-    }
-
-    function renderIssues(issues) {
-      const errCount = issues.filter((i) => i.level === "error").length;
-      const warnCount = issues.filter((i) => i.level === "warn").length;
-
-      $("issueSummaryBadge").textContent =
-        errCount > 0 ? `${errCount} lỗi · ${warnCount} cảnh báo`
-        : warnCount > 0 ? `${warnCount} cảnh báo`
-        : "0 lỗi";
-
-      $("issuesList").innerHTML = issues
-        .map((item) => `
-          <div class="issue-item ${escapeHtml(item.level)}">
-            <div class="issue-left">
-              <span class="issue-dot"></span>
-              <div>${escapeHtml(item.msg)}</div>
+        return `
+          <article class="finding-card ${cls}">
+            <div class="finding-top">
+              <div class="finding-title-wrap">
+                <span class="dot"></span>
+                <span>${escapeHtml(f.title)}</span>
+              </div>
+              <button type="button" class="loc-btn" onclick="focusLine(${f.line})">Dòng ${f.line} · Cột ${f.col}</button>
             </div>
-            <span class="issue-loc">${escapeHtml(item.line)}</span>
-          </div>
-        `)
-        .join("");
+            <div class="snippet-preview">${escapeHtml(f.snippet)}</div>
+            <div class="reason-box"><strong>Lý do không nên để:</strong> ${escapeHtml(f.why)}</div>
+            <div class="fix-options">${btnsHtml}</div>
+          </article>
+        `;
+      }).join("");
     }
 
-    function copyCode() {
-      const code = $("codeEditor").value || "";
-      navigator.clipboard?.writeText(code).then(
-        () => notify("Đã copy code vào clipboard"),
-        () => notify("Không copy được tự động, hãy bôi đen copy thủ công", true)
-      );
+    function applyFindingAction(findingIdx, actionIdx) {
+      const f = (window.__INSPECT_FINDINGS__ || [])[findingIdx];
+      const act = f?.actions?.[actionIdx];
+      if (!f || !act) return;
+
+      if (act.type === "deleteLine") {
+        deleteLineAt(f.line);
+      } else if (act.type === "replaceLine") {
+        replaceLineAt(f.line, act.value);
+      } else if (act.type === "appendCloser") {
+        const lines = ($("sourceCode").value || "").split("\n");
+        lines[f.line - 1] = (lines[f.line - 1] || "") + act.closer;
+        $("sourceCode").value = lines.join("\n");
+        updateGutter();
+        runInspection();
+        $("statusText").textContent = `Đã thêm '${act.closer}' tại Dòng ${f.line}.`;
+      } else if (act.type === "deleteChar" && typeof act.index === "number") {
+        const v = $("sourceCode").value || "";
+        $("sourceCode").value = v.slice(0, act.index) + v.slice(act.index + 1);
+        updateGutter();
+        runInspection();
+        $("statusText").textContent = "Đã xóa ký tự dư.";
+      } else if (act.replaceToken) {
+        const lines = ($("sourceCode").value || "").split("\n");
+        const lineText = lines[f.line - 1] || "";
+        lines[f.line - 1] = lineText.replace(act.replaceToken.from, act.replaceToken.to);
+        $("sourceCode").value = lines.join("\n");
+        updateGutter();
+        runInspection();
+        $("statusText").textContent = `Đã cập nhật code màu thành ${act.replaceToken.to} tại Dòng ${f.line}.`;
+      }
     }
 
-    function downloadCurrentFile() {
-      const extMap = { javascript: "js", html: "html", css: "css", sql: "sql", json: "json" };
-      const lang = $("codeLang").value;
-      const ext = extMap[lang] || "txt";
-      const safeName = (($("codeTitle").value || "code").trim().toLowerCase().replace(/[^a-z0-9-_]+/g, "_") || "code") + "." + ext;
-      const blob = new Blob([$("codeEditor").value || ""], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = safeName;
-      a.click();
-      URL.revokeObjectURL(url);
-      notify(`Đã tải file ${safeName}`);
-    }
-
-    function exportAllSnippets() {
-      const blob = new Blob([JSON.stringify(snippets, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "code-studio-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      notify("Đã xuất toàn bộ kho code ra JSON");
-    }
-
-    function triggerImportJson() {
-      $("importJsonInput").click();
-    }
-
-    function handleImportJson(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || "[]"));
-          if (!Array.isArray(parsed)) {
-            notify("File JSON không đúng định dạng mảng code", true);
-            return;
-          }
-          const map = new Map(snippets.map((s) => [s.id, s]));
-          parsed.forEach((item) => {
-            if (item && typeof item.code === "string") {
-              const id = item.id || ("imp_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6));
-              map.set(id, {
-                id,
-                title: item.title || "Imported Code",
-                lang: item.lang || "javascript",
-                tags: item.tags || "",
-                code: item.code,
-                updatedAt: item.updatedAt || nowIso()
-              });
-            }
-          });
-          snippets = Array.from(map.values());
-          writeSnippets(snippets);
-          renderSnippetList();
-          notify(`Đã nhập ${parsed.length} mục code`);
-        } catch {
-          notify("Lỗi đọc file JSON", true);
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    hydrateIcons();
-    const savedKey = localStorage.getItem(API_KEY_STORAGE) || "";
-    if (savedKey) $("geminiApiKeyInput").value = savedKey;
-    updateChatBadge();
-    renderChatThread();
-    const initial = snippets.find((s) => s.id === activeId) || snippets[0];
-    if (initial) loadIntoEditor(initial);
-    else syncLineNumbers();
-    analyzeCode();
+    $("sourceCode").value = DEMO_CODE;
+    updateGutter();
+    updateCursorInfo();
+    runInspection();
   </script>
 </body>
 </html>

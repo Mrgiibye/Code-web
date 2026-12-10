@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CODE INSPECTOR · Phát Hiện &amp; Sửa Lỗi Code</title>
+  <title>CODE WEB BUILDER · Lưu, Sắp Xếp, Nhận Diện Lỗi &amp; Thay Code</title>
   <style>
     :root {
       --bg: #060607;
-      --panel: rgba(16, 16, 19, 0.86);
-      --panel-elevated: rgba(24, 24, 28, 0.94);
-      --panel-hover: rgba(36, 36, 42, 0.98);
+      --panel: rgba(16, 16, 19, 0.88);
+      --panel-2: rgba(24, 24, 28, 0.95);
       --line: rgba(255, 255, 255, 0.12);
       --line-strong: rgba(255, 255, 255, 0.32);
       --text: #f5f5f7;
@@ -34,7 +33,6 @@
       font-family: var(--sans);
       min-height: 100vh;
       line-height: 1.55;
-      overflow-x: hidden;
     }
 
     @keyframes fadeUp {
@@ -42,22 +40,17 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(0.95); opacity: 0.6; }
-      50% { transform: scale(1.2); opacity: 1; }
-    }
-
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 25;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      padding: 14px 28px;
-      background: rgba(7, 7, 9, 0.85);
+      padding: 14px 24px;
+      background: rgba(7, 7, 9, 0.86);
       backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--line);
     }
@@ -65,24 +58,26 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
 
-    .logo-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       border: 1px solid var(--line-strong);
       background: #121215;
       display: grid;
       place-items: center;
-      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
     }
 
     .brand h1 {
       font-size: 15px;
       font-weight: 800;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
       text-transform: uppercase;
     }
 
@@ -92,56 +87,45 @@
       color: var(--muted);
     }
 
-    .top-controls {
+    .top-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
-    select, button, textarea {
+    input, select, textarea, button {
       font-family: inherit;
       font-size: 13.5px;
       color: var(--text);
-      background: var(--panel-elevated);
+      background: var(--panel-2);
       border: 1px solid var(--line);
       border-radius: 11px;
       outline: none;
-      transition:
-        transform 0.24s var(--ease),
-        background 0.24s var(--ease),
-        border-color 0.24s var(--ease),
-        box-shadow 0.24s var(--ease);
+      transition: transform 0.22s var(--ease), background 0.22s var(--ease), border-color 0.22s var(--ease);
     }
 
-    select {
-      padding: 9px 13px;
-      cursor: pointer;
-    }
-
-    select:focus, textarea:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.07);
     }
 
     button {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 9px 15px;
+      gap: 6px;
+      padding: 8px 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
     button:hover {
-      background: var(--panel-hover);
+      background: rgba(38, 38, 44, 0.98);
       border-color: var(--line-strong);
       transform: translateY(-1px);
     }
 
-    button:active {
-      transform: translateY(0) scale(0.985);
-    }
+    button:active { transform: translateY(0) scale(0.985); }
 
     button.primary {
       background: var(--accent);
@@ -150,722 +134,662 @@
       font-weight: 700;
     }
 
-    button.primary:hover {
-      background: #ffffff;
-      border-color: #ffffff;
-    }
+    button.primary:hover { background: #ffffff; border-color: #ffffff; }
 
-    button.fix-chip {
-      padding: 6px 11px;
+    button.mini {
+      padding: 5px 9px;
       font-size: 12px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
     }
 
-    button.fix-chip:hover {
-      background: #ffffff;
-      color: #060607;
-      border-color: #ffffff;
-    }
-
-    button.delete-chip {
-      padding: 6px 11px;
-      font-size: 12px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.03);
-      border-color: rgba(255, 255, 255, 0.18);
-      color: #e4e4e7;
-    }
-
-    button.delete-chip:hover {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.45);
-      color: #ffffff;
-    }
-
-    /* Bố cục rộng rãi 2 cột lớn */
-    .stage {
-      width: 100%;
-      max-width: 1780px;
+    .layout {
+      max-width: 1680px;
       margin: 0 auto;
-      padding: 20px 28px 40px;
+      padding: 20px 24px 36px;
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      gap: 22px;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 20px;
       align-items: start;
     }
 
-    .panel {
+    .card {
       background: var(--panel);
       backdrop-filter: blur(18px);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.52);
-      animation: fadeUp 0.42s var(--ease) both;
+      padding: 16px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+      animation: fadeUp 0.4s var(--ease) both;
     }
 
-    .panel-head {
+    .main-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .panel-title {
-      display: flex;
-      align-items: center;
-      gap: 9px;
+    .card-title {
       font-size: 12.5px;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 0.9px;
       text-transform: uppercase;
       color: var(--text-soft);
     }
 
-    .badge {
+    .pill {
       font-family: var(--mono);
-      font-size: 11.5px;
-      padding: 3px 10px;
+      font-size: 11px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--text);
+      color: var(--text-soft);
     }
 
-    .editor-shell {
-      display: grid;
-      grid-template-columns: 54px minmax(0, 1fr);
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      overflow: hidden;
-      background: #040405;
-      min-height: 520px;
-      transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
-    }
-
-    .editor-shell:focus-within {
-      border-color: rgba(255, 255, 255, 0.42);
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
-    }
-
-    .line-gutter {
-      padding: 14px 8px;
-      text-align: right;
-      font-family: var(--mono);
-      font-size: 13px;
-      line-height: 1.6;
-      color: #52525b;
-      background: #08080a;
-      border-right: 1px solid var(--line);
-      user-select: none;
-      white-space: pre;
-    }
-
-    textarea#sourceCode {
-      width: 100%;
-      min-height: 520px;
-      resize: vertical;
-      border: none;
-      border-radius: 0;
-      background: transparent;
-      color: #f5f5f7;
-      padding: 14px 16px;
-      font-family: var(--mono);
-      font-size: 13.5px;
-      line-height: 1.6;
-      tab-size: 2;
-      box-shadow: none;
-    }
-
-    .editor-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-
-    /* Danh sách lỗi chi tiết */
-    .findings-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 615px;
-      overflow-y: auto;
-      padding-right: 3px;
-    }
-
-    .finding-card {
-      padding: 14px 16px;
-      border-radius: 13px;
-      border: 1px solid var(--line);
-      background: rgba(10, 10, 12, 0.78);
+    .code-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      animation: fadeUp 0.32s var(--ease) both;
-      transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+      max-height: 540px;
+      overflow-y: auto;
     }
 
-    .finding-card:hover {
-      border-color: rgba(255, 255, 255, 0.3);
+    .code-item {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(10, 10, 12, 0.75);
+      cursor: pointer;
+      transition: border-color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
+    }
+
+    .code-item:hover {
+      border-color: var(--line-strong);
       transform: translateX(2px);
     }
 
-    .finding-card.is-error {
-      border-left: 3px solid #ffffff;
+    .code-item.active {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.11);
     }
 
-    .finding-card.is-redundant {
-      border-left: 3px solid #a1a1aa;
+    .code-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .finding-card.is-color {
-      border-left: 3px solid #e4e4e7;
+    .code-item-name {
+      font-weight: 700;
+      font-size: 13.5px;
     }
 
-    .finding-top {
+    .code-item-sub {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .order-btns {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr 0.9fr auto;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    input, select { padding: 8px 11px; width: 100%; }
+
+    textarea.editor {
+      width: 100%;
+      min-height: 290px;
+      resize: vertical;
+      padding: 13px 15px;
+      background: #040405;
+      font-family: var(--mono);
+      font-size: 13.2px;
+      line-height: 1.6;
+      tab-size: 2;
+    }
+
+    .action-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
+      margin-top: 10px;
     }
 
-    .finding-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 13.5px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ffffff;
-      animation: pulseDot 1.8s infinite ease-in-out;
-    }
-
-    .loc-btn {
-      padding: 4px 10px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--text-soft);
-    }
-
-    .snippet-preview {
-      font-family: var(--mono);
-      font-size: 12px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      background: #050506;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #e4e4e7;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .reason-box {
-      font-size: 13px;
-      color: var(--text-soft);
-    }
-
-    .reason-box strong {
-      color: #ffffff;
-    }
-
-    .fix-options {
+    .action-group {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 2px;
     }
 
-    .swatch {
-      width: 13px;
-      height: 13px;
-      border-radius: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      display: inline-block;
-      flex-shrink: 0;
+    .replace-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.24);
+      background: rgba(8, 8, 10, 0.72);
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      animation: fadeUp 0.25s var(--ease) both;
     }
 
-    .empty-state {
-      padding: 28px 18px;
-      text-align: center;
-      border-radius: 13px;
-      border: 1px dashed rgba(255, 255, 255, 0.18);
+    .replace-box.open { display: flex; }
+
+    textarea.replace-ta {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      padding: 10px 12px;
+      background: #040405;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .error-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .error-card {
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      border-left: 3px solid #ffffff;
+      background: rgba(10, 10, 12, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .error-meta {
+      font-family: var(--mono);
+      font-size: 11.5px;
       color: var(--muted);
-      font-size: 13.5px;
     }
 
-    @media (max-width: 1100px) {
-      .stage { grid-template-columns: 1fr; padding: 14px 16px 32px; }
-      .editor-shell, textarea#sourceCode { min-height: 360px; }
+    /* Khu xem tất cả các code trên giúp làm web */
+    .all-code-preview {
+      width: 100%;
+      min-height: 260px;
+      max-height: 460px;
+      overflow: auto;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #040405;
+      font-family: var(--mono);
+      font-size: 12.8px;
+      line-height: 1.58;
+      color: #f4f4f6;
+      white-space: pre;
+    }
+
+    .status-note {
+      font-size: 12.5px;
+      color: var(--text-soft);
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; padding: 14px; }
+      .meta-row { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="logo-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-      </div>
+      <div class="brand-mark">CW</div>
       <div>
-        <h1>CODE INSPECTOR</h1>
-        <small>Phát hiện lỗi · Chỉ vị trí · Giải thích lý do · Gợi ý cách sửa</small>
+        <h1>CODE WEB BUILDER</h1>
+        <small>Lưu code · Sắp xếp vị trí chạy · Nhận diện lỗi · Thay code · Xem tất cả code làm web</small>
       </div>
     </div>
 
-    <div class="top-controls">
-      <select id="langSelect" onchange="runInspection()">
-        <option value="auto">Tự nhận diện (HTML / CSS / JS)</option>
-        <option value="javascript">JavaScript</option>
-        <option value="css">CSS</option>
-        <option value="html">HTML</option>
-      </select>
-      <button type="button" class="primary" onclick="runInspection()">Quét lỗi ngay</button>
-      <button type="button" onclick="clearCode()">Xóa trắng</button>
+    <div class="top-actions">
+      <button type="button" class="primary" onclick="createNewCode()">+ Code mới</button>
+      <button type="button" onclick="saveCode()">Lưu code</button>
+      <button type="button" onclick="sortCodesForExecution()">Sắp xếp đúng vị trí chạy</button>
+      <button type="button" onclick="scrollToAllCodes()">Xem tất cả code làm web</button>
     </div>
   </header>
 
-  <main class="stage">
-    <section class="panel">
-      <div class="panel-head">
-        <div class="panel-title">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
-          </svg>
-          <span>Mã nguồn cần kiểm tra</span>
-        </div>
-        <span id="codeStats" class="badge">0 dòng</span>
+  <div class="layout">
+    <aside class="card">
+      <div class="card-head">
+        <span class="card-title">Danh sách code đã lưu</span>
+        <span id="codeCount" class="pill">0</span>
       </div>
+      <div id="codeList" class="code-list"></div>
+    </aside>
 
-      <div class="editor-shell">
-        <div id="lineGutter" class="line-gutter">1</div>
+    <main class="main-stack">
+      <!-- CHỈNH SỬA, LƯU & THAY CODE -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Code đang mở</span>
+          <span id="roleBadge" class="pill">Vị trí chạy: -</span>
+        </div>
+
+        <div class="meta-row">
+          <input id="codeName" type="text" placeholder="Tên đoạn code (VD: Khai báo biến, Xử lý nút bấm...)" />
+          <select id="codeType" onchange="refreshAllViews()">
+            <option value="js">JavaScript</option>
+            <option value="css">CSS</option>
+            <option value="html">HTML</option>
+          </select>
+          <select id="codeStage" onchange="refreshAllViews()">
+            <option value="setup">1. Khai báo / Setup</option>
+            <option value="logic">2. Hàm &amp; Xử lý</option>
+            <option value="ui">3. Giao diện / DOM</option>
+            <option value="init">4. Chạy khởi tạo</option>
+          </select>
+          <button type="button" onclick="deleteCurrentCode()">Xóa</button>
+        </div>
+
         <textarea
-          id="sourceCode"
+          id="codeEditor"
+          class="editor"
           spellcheck="false"
-          placeholder="Dán code (HTML, CSS, JS hoặc có mã màu #hex / rgb()) vào đây để phát hiện lỗi..."
-          oninput="onCodeInput()"
-          onscroll="syncGutterScroll()"
+          placeholder="Nhập hoặc dán code vào đây..."
+          oninput="onEditorChange()"
         ></textarea>
-      </div>
 
-      <div class="editor-footer">
-        <span id="statusText">Tự động quét khi gõ hoặc dán code.</span>
-        <span id="cursorPos">Dòng 1 · Cột 1</span>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <div class="panel-title">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-          </svg>
-          <span>Lỗi phát hiện &amp; cách sửa</span>
+        <div class="action-bar">
+          <div class="action-group">
+            <button type="button" class="primary" onclick="saveCode()">Lưu code</button>
+            <button type="button" onclick="detectErrors()">Nhận diện lỗi code</button>
+            <button type="button" onclick="toggleReplaceBox()">Thay code</button>
+          </div>
+          <span id="statusNote" class="status-note"></span>
         </div>
-        <span id="findingBadge" class="badge">0 lỗi</span>
-      </div>
 
-      <div id="findingsList" class="findings-list"></div>
-    </section>
-  </main>
+        <div id="replaceBox" class="replace-box">
+          <div class="error-meta">Dán đoạn code mới để thay thế toàn bộ code đang mở:</div>
+          <textarea id="replaceEditor" class="replace-ta" spellcheck="false" placeholder="Dán code mới muốn thay vào đây..."></textarea>
+          <div class="action-group">
+            <button type="button" class="primary" onclick="applyReplacementCode()">Xác nhận thay code</button>
+            <button type="button" onclick="toggleReplaceBox()">Hủy</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- NHẬN DIỆN LỖI CODE -->
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Nhận diện lỗi code</span>
+          <span id="errorBadge" class="pill">0 lỗi</span>
+        </div>
+        <div id="errorList" class="error-list"></div>
+      </section>
+
+      <!-- XEM TẤT CẢ CÁC CODE TRÊN GIÚP LÀM WEB -->
+      <section id="allCodesSection" class="card">
+        <div class="card-head">
+          <span class="card-title">Tất cả các code trên giúp làm web</span>
+          <div class="action-group">
+            <button type="button" class="mini" onclick="copyAllCombinedCode()">Copy toàn bộ code làm web</button>
+            <button type="button" class="mini" onclick="downloadWebHtml()">Tải file index.html</button>
+          </div>
+        </div>
+        <div id="allCodesPreview" class="all-code-preview"></div>
+      </section>
+    </main>
+  </div>
 
   <script>
+    const STORAGE_KEY = "code_web_builder_items_v1";
+    const ACTIVE_KEY = "code_web_builder_active_v1";
+    const STAGE_RANK = { setup: 1, logic: 2, ui: 3, init: 4 };
+    const STAGE_LABEL = {
+      setup: "1. Setup",
+      logic: "2. Xử lý",
+      ui: "3. Giao diện/DOM",
+      init: "4. Khởi tạo"
+    };
+
     const $ = (id) => document.getElementById(id);
 
-    const DEMO_CODE = `const theme = "#12345"
-const surfaceColor = #ff0000
-if (role == "admin") {
-  console.log("debug log");
-}
-const theme = "#ffffff";`;
-
-    function updateGutter() {
-      const code = $("sourceCode").value || "";
-      const lines = code.split("\n");
-      let nums = "";
-      for (let i = 1; i <= lines.length; i++) nums += i + "\n";
-      $("lineGutter").textContent = nums.trimEnd();
-      $("codeStats").textContent = `${lines.length} dòng`;
-    }
-
-    function syncGutterScroll() {
-      $("lineGutter").scrollTop = $("sourceCode").scrollTop;
-    }
-
-    function updateCursorInfo() {
-      const ta = $("sourceCode");
-      const pos = ta.selectionStart || 0;
-      const before = ta.value.slice(0, pos).split("\n");
-      const line = before.length;
-      const col = before[before.length - 1].length + 1;
-      $("cursorPos").textContent = `Dòng ${line} · Cột ${col}`;
-    }
-
-    function onCodeInput() {
-      updateGutter();
-      updateCursorInfo();
-      runInspection();
-    }
-
-    function clearCode() {
-      $("sourceCode").value = "";
-      updateGutter();
-      runInspection();
-      $("statusText").textContent = "Đã xóa trắng khung code.";
-    }
-
-    function focusLine(lineNo) {
-      const ta = $("sourceCode");
-      const lines = ta.value.split("\n");
-      const targetLine = Math.max(1, Math.min(lines.length, lineNo));
-      let offset = 0;
-      for (let i = 0; i < targetLine - 1; i++) {
-        offset += lines[i].length + 1;
-      }
-      ta.focus();
-      ta.setSelectionRange(offset, offset + (lines[targetLine - 1] || "").length);
-      const lineHeight = 21.6;
-      ta.scrollTop = Math.max(0, (targetLine - 4) * lineHeight);
-      syncGutterScroll();
-      updateCursorInfo();
-    }
-
-    function replaceLineAt(lineNo, newLineText) {
-      const lines = ($("sourceCode").value || "").split("\n");
-      const idx = lineNo - 1;
-      if (idx < 0 || idx >= lines.length) return;
-      lines[idx] = newLineText;
-      $("sourceCode").value = lines.join("\n");
-      updateGutter();
-      runInspection();
-      $("statusText").textContent = `Đã sửa tại Dòng ${lineNo}.`;
-    }
-
-    function deleteLineAt(lineNo) {
-      const lines = ($("sourceCode").value || "").split("\n");
-      const idx = lineNo - 1;
-      if (idx < 0 || idx >= lines.length) return;
-      lines.splice(idx, 1);
-      $("sourceCode").value = lines.join("\n");
-      updateGutter();
-      runInspection();
-      $("statusText").textContent = `Đã xóa đoạn dư tại Dòng ${lineNo}.`;
-    }
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[c]));
     }
 
-    function findUnclosedBrackets(code) {
-      const findings = [];
-      const pairs = { "{": "}", "(": ")", "[": "]" };
-      const closeMap = { "}": "{", ")": "(", "]": "[" };
-      const stack = [];
-      let line = 1, col = 0;
-      let inS = false, inD = false, inT = false, inLineC = false, inBlockC = false;
-
-      for (let i = 0; i < code.length; i++) {
-        const ch = code[i];
-        const next = code[i + 1];
-        const prev = code[i - 1];
-
-        if (ch === "\n") { line++; col = 0; inLineC = false; continue; }
-        col++;
-
-        if (inLineC) continue;
-        if (inBlockC) {
-          if (ch === "*" && next === "/") { inBlockC = false; i++; col++; }
-          continue;
-        }
-        if (!inS && !inD && !inT) {
-          if (ch === "/" && next === "/") { inLineC = true; i++; col++; continue; }
-          if (ch === "/" && next === "*") { inBlockC = true; i++; col++; continue; }
-        }
-        if (!inD && !inT && ch === "'" && prev !== "\\") { inS = !inS; continue; }
-        if (!inS && !inT && ch === '"' && prev !== "\\") { inD = !inD; continue; }
-        if (!inS && !inD && ch === "`" && prev !== "\\") { inT = !inT; continue; }
-        if (inS || inD || inT) continue;
-
-        if (pairs[ch]) {
-          stack.push({ ch, line, col });
-        } else if (closeMap[ch]) {
-          const top = stack[stack.length - 1];
-          if (!top || top.ch !== closeMap[ch]) {
-            findings.push({
-              kind: "error",
-              title: `Dấu '${ch}' bị dư hoặc sai cặp`,
-              line,
-              col,
-              snippet: code.split("\n")[line - 1]?.trim() || ch,
-              why: "Dấu đóng không có dấu mở tương ứng sẽ làm trình thông dịch báo lỗi cú pháp và dừng chạy code.",
-              actions: [{ label: `Xóa dấu '${ch}' dư`, type: "deleteChar", index: i }]
-            });
-          } else {
-            stack.pop();
-          }
-        }
-      }
-
-      stack.forEach((item) => {
-        const closer = pairs[item.ch];
-        findings.push({
-          kind: "error",
-          title: `Thiếu dấu đóng '${closer}'`,
-          line: item.line,
-          col: item.col,
-          snippet: code.split("\n")[item.line - 1]?.trim() || item.ch,
-          why: `Dấu '${item.ch}' mở ở đây chưa được đóng lại, gây lỗi cú pháp ở khối code.`,
-          actions: [{ label: `Thêm '${closer}' cuối dòng`, type: "appendCloser", closer }]
-        });
-      });
-
-      return findings;
+    function setNote(msg) {
+      $("statusNote").textContent = msg;
     }
 
-    function inspectColorsInLine(rawLine, lineNo) {
-      const findings = [];
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr) && arr.length) return arr;
+      } catch {}
 
-      // 1. Mã HEX sai độ dài (ví dụ #12345 thay vì #123 hoặc #123456)
-      const hexRegex = /#([0-9a-fA-F]+)\b/g;
-      let m;
-      while ((m = hexRegex.exec(rawLine)) !== null) {
-        const hex = m[1];
-        const validLens = [3, 4, 6, 8];
-        if (!validLens.includes(hex.length)) {
-          const col = m.index + 1;
-          const badToken = m[0];
-          const opt3 = "#" + hex.slice(0, 3).padEnd(3, "0");
-          const opt6 = "#" + hex.slice(0, 6).padEnd(6, "0");
-          findings.push({
-            kind: "color",
-            title: `Mã màu HEX sai độ dài (${badToken})`,
-            line: lineNo,
-            col,
-            snippet: rawLine.trim(),
-            why: "Mã màu HEX chuẩn chỉ gồm 3, 4, 6 hoặc 8 ký tự hex; độ dài khác sẽ bị trình duyệt bỏ qua và không áp dụng màu.",
-            actions: [
-              { label: `Sửa thành ${opt3}`, swatch: opt3, replaceToken: { from: badToken, to: opt3 } },
-              { label: `Sửa thành ${opt6}`, swatch: opt6, replaceToken: { from: badToken, to: opt6 } },
-              { label: "Đổi sang #f5f5f7", swatch: "#f5f5f7", replaceToken: { from: badToken, to: "#f5f5f7" } }
-            ]
+      return [
+        {
+          id: "c_setup",
+          name: "Khởi tạo trạng thái & DOM",
+          type: "js",
+          stage: "init",
+          code: `initApp();\nfunction initApp() {\n  const app = document.getElementById("app");\n  if (app) app.textContent = "Web đã chạy!";\n}`
+        },
+        {
+          id: "c_ui",
+          name: "Khung giao diện web",
+          type: "html",
+          stage: "ui",
+          code: `<div id="app" style="padding:24px;font-family:sans-serif;">Đang tải...</div>`
+        },
+        {
+          id: "c_css",
+          name: "Style nền trắng đen",
+          type: "css",
+          stage: "ui",
+          code: `body { background: #070708; color: #f5f5f7; margin: 0; font-family: sans-serif; }`
+        },
+        {
+          id: "c_vars",
+          name: "Khai báo biến cấu hình",
+          type: "js",
+          stage: "setup",
+          code: `const APP_NAME = "My Web";`
+        }
+      ];
+    }
+
+    let items = loadItems();
+    let activeId = localStorage.getItem(ACTIVE_KEY) || items[0].id;
+
+    function persistItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function getActiveItem() {
+      return items.find((x) => x.id === activeId) || items[0];
+    }
+
+    function loadToEditor(item) {
+      activeId = item.id;
+      localStorage.setItem(ACTIVE_KEY, activeId);
+      $("codeName").value = item.name || "";
+      $("codeType").value = item.type || "js";
+      $("codeStage").value = item.stage || "logic";
+      $("codeEditor").value = item.code || "";
+      $("replaceBox").classList.remove("open");
+      refreshAllViews();
+    }
+
+    function createNewCode() {
+      const fresh = {
+        id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        name: "Đoạn code mới",
+        type: "js",
+        stage: "logic",
+        code: ""
+      };
+      items.push(fresh);
+      persistItems();
+      loadToEditor(fresh);
+      setNote("Đã tạo code mới.");
+    }
+
+    function saveCode() {
+      const name = ($("codeName").value || "").trim() || "Untitled Code";
+      const type = $("codeType").value;
+      const stage = $("codeStage").value;
+      const code = $("codeEditor").value || "";
+
+      const idx = items.findIndex((x) => x.id === activeId);
+      if (idx === -1) {
+        const created = { id: "c_" + Date.now(), name, type, stage, code };
+        items.push(created);
+        activeId = created.id;
+      } else {
+        items[idx] = { ...items[idx], name, type, stage, code };
+      }
+
+      persistItems();
+      localStorage.setItem(ACTIVE_KEY, activeId);
+      refreshAllViews();
+      setNote(`Đã lưu "${name}".`);
+    }
+
+    function deleteCurrentCode() {
+      const idx = items.findIndex((x) => x.id === activeId);
+      if (idx === -1) return;
+      items.splice(idx, 1);
+      if (!items.length) {
+        items = [{ id: "c_" + Date.now(), name: "Code mới", type: "js", stage: "logic", code: "" }];
+      }
+      persistItems();
+      loadToEditor(items[0]);
+      setNote("Đã xóa đoạn code.");
+    }
+
+    function moveItem(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= items.length) return;
+      const temp = items[index];
+      items[index] = items[target];
+      items[target] = temp;
+      persistItems();
+      refreshAllViews();
+      setNote("Đã đổi vị trí code.");
+    }
+
+    // Sắp xếp code đúng vị trí để hoạt động (1. Setup -> 2. Xử lý -> 3. Giao diện/DOM -> 4. Khởi tạo)
+    function sortCodesForExecution() {
+      items.sort((a, b) => {
+        const ra = STAGE_RANK[a.stage] || 9;
+        const rb = STAGE_RANK[b.stage] || 9;
+        return ra - rb;
+      });
+      persistItems();
+      refreshAllViews();
+      setNote("Đã sắp xếp các đoạn code theo đúng thứ tự chạy để hoạt động.");
+    }
+
+    function toggleReplaceBox() {
+      const box = $("replaceBox");
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) {
+        $("replaceEditor").value = $("codeEditor").value || "";
+        $("replaceEditor").focus();
+      }
+    }
+
+    function applyReplacementCode() {
+      const nextCode = $("replaceEditor").value;
+      $("codeEditor").value = nextCode;
+      $("replaceBox").classList.remove("open");
+      saveCode();
+      setNote("Đã thay code mới thành công.");
+    }
+
+    function detectErrors() {
+      const code = $("codeEditor").value || "";
+      const stage = $("codeStage").value;
+      const activeIndex = items.findIndex((x) => x.id === activeId);
+      const issues = [];
+
+      // 1. Lệch ngoặc
+      const opens = (code.match(/[\{\(\[]/g) || []).length;
+      const closes = (code.match(/[\}\)\]]/g) || []).length;
+      if (opens !== closes) {
+        issues.push({
+          pos: "Ngoặc",
+          msg: `Lệch số lượng ngoặc (mở: ${opens}, đóng: ${closes}).`,
+          fix: code + (opens > closes ? "\n}".repeat(opens - closes) : "")
+        });
+      }
+
+      // 2. Gọi hàm chạy ngay ở giai đoạn Setup/Xử lý khi chưa định nghĩa
+      if (stage === "setup" && /\binitApp\s*\(/.test(code)) {
+        issues.push({
+          pos: "Vị trí chạy",
+          msg: "Đang gọi chạy hàm ở giai đoạn Setup; nên chuyển sang '4. Chạy khởi tạo' để tránh gọi trước khi sẵn sàng.",
+          fix: code.replace(/initApp\s*\(\)\s*;?/g, "")
+        });
+      }
+
+      // 3. Vị trí thứ tự trong danh sách lệch stage so với mục liền trước
+      if (activeIndex > 0) {
+        const prev = items[activeIndex - 1];
+        if ((STAGE_RANK[prev.stage] || 9) > (STAGE_RANK[stage] || 9)) {
+          issues.push({
+            pos: `Vị trí #${activeIndex + 1}`,
+            msg: `Đoạn này thuộc '${STAGE_LABEL[stage]}' nhưng đang nằm sau '${STAGE_LABEL[prev.stage]}'.`,
+            fix: null,
+            suggestSort: true
           });
         }
       }
 
-      // 2. Giá trị màu gán thiếu dấu nháy trong JS/TS (ví dụ: const c = #ff0000)
-      const unquotedHexAssign = rawLine.match(/=\s*(#[0-9a-fA-F]{3,8})\s*([;,\n\r]|$)/);
-      if (unquotedHexAssign && !/['"]/.test(rawLine.slice(0, unquotedHexAssign.index))) {
-        const hexCode = unquotedHexAssign[1];
-        const col = rawLine.indexOf(hexCode) + 1;
-        findings.push({
-          kind: "color",
-          title: `Code màu thiếu dấu nháy (${hexCode})`,
-          line: lineNo,
-          col,
-          snippet: rawLine.trim(),
-          why: "Trong JavaScript, nếu viết #... không có dấu nháy đơn hoặc nháy kép sẽ bị hiểu nhầm là comment hoặc lỗi cú pháp.",
-          actions: [
-            { label: `Dùng "${hexCode}"`, swatch: hexCode, replaceToken: { from: hexCode, to: `"${hexCode}"` } },
-            { label: `Dùng '${hexCode}'`, swatch: hexCode, replaceToken: { from: hexCode, to: `'${hexCode}'` } }
-          ]
-        });
-      }
-
-      // 3. Màu đỏ thuần (#ff0000 / red) chói gắt trên nền tối -> gợi ý bảng màu dịu/tương phản đẹp hơn
-      if (/#ff0000\b|\bred\b/i.test(rawLine)) {
-        const matched = rawLine.match(/#ff0000\b|\bred\b/i)[0];
-        const col = rawLine.toLowerCase().indexOf(matched.toLowerCase()) + 1;
-        findings.push({
-          kind: "color",
-          title: `Code màu gắt (${matched})`,
-          line: lineNo,
-          col,
-          snippet: rawLine.trim(),
-          why: "Màu đỏ thuần #ff0000 / red thường gây chói mắt và khó nhìn trên giao diện tối; nên chọn tông dịu hoặc trung tính rõ nét hơn.",
-          actions: [
-            { label: "Đổi thành #ef4444 (Coral)", swatch: "#ef4444", replaceToken: { from: matched, to: "#ef4444" } },
-            { label: "Đổi thành #f5f5f7 (Trắng ngà)", swatch: "#f5f5f7", replaceToken: { from: matched, to: "#f5f5f7" } },
-            { label: "Đổi thành #a1a1aa (Xám bạc)", swatch: "#a1a1aa", replaceToken: { from: matched, to: "#a1a1aa" } }
-          ]
-        });
-      }
-
-      return findings;
-    }
-
-    function runInspection() {
-      const code = $("sourceCode").value || "";
-      if (!code.trim()) {
-        $("findingBadge").textContent = "0 lỗi";
-        $("findingsList").innerHTML = `<div class="empty-state">Dán code vào khung bên trái để phát hiện lỗi, giải thích lý do và xem cách sửa.</div>`;
+      $("errorBadge").textContent = `${issues.length} lỗi`;
+      if (!issues.length) {
+        $("errorList").innerHTML = `<div class="error-meta">Không phát hiện lỗi cấu trúc hay lệch vị trí chạy ở đoạn code này.</div>`;
         return;
       }
 
-      const findings = [...findUnclosedBrackets(code)];
-      const lines = code.split("\n");
-      const seenConst = new Map();
+      window.__CUR_ISSUES__ = issues;
+      $("errorList").innerHTML = issues.map((it, i) => `
+        <div class="error-card">
+          <div>
+            <div><strong>${escapeHtml(it.msg)}</strong></div>
+            <div class="error-meta">${escapeHtml(it.pos)}</div>
+          </div>
+          <div class="action-group">
+            ${it.fix ? `<button type="button" class="mini primary" onclick="quickReplaceFromIssue(${i})">Thay code sửa</button>` : ""}
+            ${it.suggestSort ? `<button type="button" class="mini" onclick="sortCodesForExecution()">Sắp xếp lại</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
 
-      lines.forEach((rawLine, idx) => {
-        const lineNo = idx + 1;
-        const trimmed = rawLine.trim();
-        if (!trimmed) return;
+    function quickReplaceFromIssue(i) {
+      const issue = (window.__CUR_ISSUES__ || [])[i];
+      if (!issue || !issue.fix) return;
+      $("codeEditor").value = issue.fix;
+      saveCode();
+      setNote("Đã thay code sửa lỗi.");
+    }
 
-        // Quét code màu trên từng dòng
-        findings.push(...inspectColorsInLine(rawLine, lineNo));
+    function buildCombinedWebCode() {
+      const htmlParts = items.filter((x) => x.type === "html").map((x) => x.code || "").join("\n\n");
+      const cssParts = items.filter((x) => x.type === "css").map((x) => x.code || "").join("\n\n");
+      const jsParts = items.filter((x) => x.type === "js").map((x) => x.code || "").join("\n\n");
 
-        // 1. Biến const khai báo trùng
-        const constMatch = trimmed.match(/^(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=/);
-        if (constMatch) {
-          const name = constMatch[1];
-          if (seenConst.has(name)) {
-            const firstLine = seenConst.get(name);
-            findings.push({
-              kind: "error",
-              title: `Khai báo trùng biến const '${name}'`,
-              line: lineNo,
-              col: rawLine.indexOf(name) + 1,
-              snippet: trimmed,
-              why: `Biến const '${name}' đã được khai báo ở dòng ${firstLine}; khai báo lại sẽ làm trình duyệt báo lỗi SyntaxError và dừng chạy script.`,
-              actions: [
-                { label: "Xóa dòng khai báo trùng", type: "deleteLine" },
-                { label: `Đổi tên thành ${name}Updated`, type: "replaceLine", value: rawLine.replace(`const ${name}`, `const ${name}Updated`) },
-                { label: `Đổi sang gán lại ${name} = ...`, type: "replaceLine", value: rawLine.replace(`const ${name}`, `${name}`) }
-              ]
-            });
-          } else {
-            seenConst.set(name, lineNo);
-          }
-        }
+      return `<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web ghép từ các code đã lưu</title>
+  <style>
+${cssParts}
+  </style>
+</head>
+<body>
+${htmlParts}
 
-        // 2. Toán tử so sánh lỏng == / !=
-        if (/[^=!]==(?!=)/.test(rawLine) && !/===/.test(rawLine)) {
-          const col = rawLine.indexOf("==") + 1;
-          findings.push({
-            kind: "error",
-            title: "Dùng so sánh lỏng '==' thay vì '==='",
-            line: lineNo,
-            col,
-            snippet: trimmed,
-            why: "Toán tử '==' tự động ép kiểu dữ liệu nên dễ gây kết quả sai khó đoán (ví dụ 0 == '' hoặc '1' == 1).",
-            actions: [
-              { label: "Sửa thành '==='", type: "replaceLine", value: rawLine.replace(/([^=!<>])==([^=])/g, "$1===$2") }
-            ]
-          });
-        }
+  <script>
+${jsParts}
+  <\/script>
+</body>
+</html>`;
+    }
 
-        // 3. Câu lệnh console.log dư thừa
-        if (/console\.log\s*\(/.test(rawLine)) {
-          const col = rawLine.indexOf("console.log") + 1;
-          findings.push({
-            kind: "redundant",
-            title: "Code debug 'console.log' dư thừa",
-            line: lineNo,
-            col,
-            snippet: trimmed,
-            why: "Để lại console.log trong code chính thức làm rối log kiểm tra và có thể lộ dữ liệu/trạng thái nội bộ ra Console.",
-            actions: [
-              { label: "Xóa dòng console.log này", type: "deleteLine" },
-              { label: "Comment tạm (//)", type: "replaceLine", value: rawLine.replace(/^(\s*)/, "$1// ") }
-            ]
-          });
-        }
-      });
-
-      window.__INSPECT_FINDINGS__ = findings;
-
-      if (!findings.length) {
-        $("findingBadge").textContent = "0 lỗi";
-        $("findingsList").innerHTML = `<div class="empty-state">Không phát hiện lỗi cú pháp, đoạn dư hay mã màu bất thường nào.</div>`;
-        return;
-      }
-
-      $("findingBadge").textContent = `${findings.length} mục`;
-      $("findingsList").innerHTML = findings.map((f, idx) => {
-        const cls = f.kind === "color" ? "is-color" : f.kind === "redundant" ? "is-redundant" : "is-error";
-        const btnsHtml = (f.actions || []).map((act, aIdx) => {
-          const swatchHtml = act.swatch ? `<span class="swatch" style="background:${escapeHtml(act.swatch)}"></span>` : "";
-          const btnClass = act.type === "deleteLine" || act.type === "deleteChar" ? "delete-chip" : "fix-chip";
-          return `<button type="button" class="${btnClass}" onclick="applyFindingAction(${idx}, ${aIdx})">${swatchHtml}<span>${escapeHtml(act.label)}</span></button>`;
-        }).join("");
-
+    function renderCodeList() {
+      $("codeCount").textContent = String(items.length);
+      $("codeList").innerHTML = items.map((it, idx) => {
+        const activeCls = it.id === activeId ? "active" : "";
         return `
-          <article class="finding-card ${cls}">
-            <div class="finding-top">
-              <div class="finding-title-wrap">
-                <span class="dot"></span>
-                <span>${escapeHtml(f.title)}</span>
-              </div>
-              <button type="button" class="loc-btn" onclick="focusLine(${f.line})">Dòng ${f.line} · Cột ${f.col}</button>
+          <div class="code-item ${activeCls}" onclick="loadToEditor(items[${idx}])">
+            <div class="code-item-top">
+              <span class="code-item-name">#${idx + 1} · ${escapeHtml(it.name)}</span>
+              <span class="pill">${escapeHtml((it.type || "js").toUpperCase())}</span>
             </div>
-            <div class="snippet-preview">${escapeHtml(f.snippet)}</div>
-            <div class="reason-box"><strong>Lý do không nên để:</strong> ${escapeHtml(f.why)}</div>
-            <div class="fix-options">${btnsHtml}</div>
-          </article>
+            <div class="code-item-sub">
+              <span>${escapeHtml(STAGE_LABEL[it.stage] || it.stage)}</span>
+              <span class="order-btns" onclick="event.stopPropagation()">
+                <button type="button" class="mini" onclick="moveItem(${idx}, -1)">↑</button>
+                <button type="button" class="mini" onclick="moveItem(${idx}, 1)">↓</button>
+              </span>
+            </div>
+          </div>
         `;
       }).join("");
     }
 
-    function applyFindingAction(findingIdx, actionIdx) {
-      const f = (window.__INSPECT_FINDINGS__ || [])[findingIdx];
-      const act = f?.actions?.[actionIdx];
-      if (!f || !act) return;
-
-      if (act.type === "deleteLine") {
-        deleteLineAt(f.line);
-      } else if (act.type === "replaceLine") {
-        replaceLineAt(f.line, act.value);
-      } else if (act.type === "appendCloser") {
-        const lines = ($("sourceCode").value || "").split("\n");
-        lines[f.line - 1] = (lines[f.line - 1] || "") + act.closer;
-        $("sourceCode").value = lines.join("\n");
-        updateGutter();
-        runInspection();
-        $("statusText").textContent = `Đã thêm '${act.closer}' tại Dòng ${f.line}.`;
-      } else if (act.type === "deleteChar" && typeof act.index === "number") {
-        const v = $("sourceCode").value || "";
-        $("sourceCode").value = v.slice(0, act.index) + v.slice(act.index + 1);
-        updateGutter();
-        runInspection();
-        $("statusText").textContent = "Đã xóa ký tự dư.";
-      } else if (act.replaceToken) {
-        const lines = ($("sourceCode").value || "").split("\n");
-        const lineText = lines[f.line - 1] || "";
-        lines[f.line - 1] = lineText.replace(act.replaceToken.from, act.replaceToken.to);
-        $("sourceCode").value = lines.join("\n");
-        updateGutter();
-        runInspection();
-        $("statusText").textContent = `Đã cập nhật code màu thành ${act.replaceToken.to} tại Dòng ${f.line}.`;
-      }
+    function refreshAllViews() {
+      const cur = getActiveItem();
+      $("roleBadge").textContent = `Vị trí chạy: ${STAGE_LABEL[$("codeStage").value] || cur?.stage || "-"}`;
+      renderCodeList();
+      detectErrors();
+      $("allCodesPreview").textContent = buildCombinedWebCode();
     }
 
-    $("sourceCode").value = DEMO_CODE;
-    updateGutter();
-    updateCursorInfo();
-    runInspection();
+    function onEditorChange() {
+      detectErrors();
+      $("allCodesPreview").textContent = buildCombinedWebCode();
+    }
+
+    function copyAllCombinedCode() {
+      const full = buildCombinedWebCode();
+      navigator.clipboard?.writeText(full).then(
+        () => setNote("Đã copy toàn bộ code làm web."),
+        () => setNote("Không copy tự động được, hãy bôi đen copy trong khung.")
+      );
+    }
+
+    function downloadWebHtml() {
+      const blob = new Blob([buildCombinedWebCode()], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+      setNote("Đã tải file index.html ghép từ các code.");
+    }
+
+    function scrollToAllCodes() {
+      $("allCodesSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const first = getActiveItem();
+    if (first) loadToEditor(first);
+    else refreshAllViews();
   </script>
 </body>
 </html>
